@@ -21,6 +21,7 @@ for f in applications/*.desktop; do reprendre "$f" ".local/share/applications/${
 for d in "$HOME"/.local/share/gnome-shell/extensions/*; do
   [ -d "$d" ] && [ ! -L "$d" ] || continue
   n="${d##*/}"
+  if [ -e "extensions/$n/.git" ]; then echo "Attention : $n a son propre dépôt, non repris."; continue; fi
   rm -rf "extensions/$n"
   mv "$d" "extensions/$n"
   ln -s "$PACK/extensions/$n" "$d"
@@ -55,5 +56,5 @@ if git diff --cached --quiet; then
 else
   git commit -q -m "Sauvegarde du $(date '+%F %H:%M')"
 fi
-git push -q
+git push -q --recurse-submodules=check
 echo "GitHub est à jour."

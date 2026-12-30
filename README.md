@@ -14,7 +14,7 @@
 
 - Installer : `./installer.sh`, puis fermer la session et se reconnecter.
 - Sauvegarder et envoyer sur GitHub : `./sauvegarder.sh`.
-- Sur un autre PC : `git clone https://github.com/trmesz/apparence.git ~/Apparence` puis `./installer.sh`.
+- Sur un autre PC : `git clone --recurse-submodules https://github.com/trmesz/apparence.git ~/Apparence` puis `./installer.sh`.
 - Revenir en arrière : `./annuler.sh`.
 
 ## Modifier
