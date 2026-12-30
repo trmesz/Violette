@@ -26,8 +26,8 @@ lier() {
   grep -qxF "$2" "$AVANT/liens.txt" 2>/dev/null || echo "$2" >> "$AVANT/liens.txt"
 }
 
-lier theme/Violet .themes/Violet
-for f in assets gtk.css gtk-dark.css; do lier "theme/Violet/gtk-4.0/$f" ".config/gtk-4.0/$f"; done
+lier theme/Violette .themes/Violette
+for f in assets gtk.css gtk-dark.css; do lier "theme/Violette/gtk-4.0/$f" ".config/gtk-4.0/$f"; done
 for e in "$PACK"/extensions/*/; do
   n="$(basename "$e")"; lier "extensions/$n" ".local/share/gnome-shell/extensions/$n"
 done
@@ -42,7 +42,7 @@ for f in "$PACK"/applications/*.desktop; do
   n="$(basename "$f")"; lier "applications/$n" ".local/share/applications/$n"
 done
 lier terminal/fastfetch              .config/fastfetch
-lier terminal/orchis-violet.palette  .local/share/org.gnome.Ptyxis/palettes/orchis-violet.palette
+lier terminal/orchis-violette.palette  .local/share/org.gnome.Ptyxis/palettes/orchis-violette.palette
 lier polices/JetBrainsMonoNerd       .local/share/fonts/JetBrainsMonoNerd
 lier config/fonts.conf               .config/fontconfig/fonts.conf
 lier config/bulles-couleur           .config/bulles-couleur

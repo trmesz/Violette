@@ -1,8 +1,8 @@
-# Mon apparence
+# Violette : mon thème GNOME
 
 | Dossier | Contenu |
 |---|---|
-| `theme/Violet` | le thème (fenêtres et bureau), basé sur Orchis |
+| `theme/Violette` | le thème (fenêtres et bureau), basé sur Orchis |
 | `extensions` | les extensions GNOME (dock, barre, alt-tab, bulles…) |
 | `icones` | Tela circle violet et mes icônes d'applications |
 | `applications` | les lanceurs qui utilisent ces icônes |
@@ -14,12 +14,12 @@
 
 - Installer : `./installer.sh`, puis fermer la session et se reconnecter.
 - Sauvegarder et envoyer sur GitHub : `./sauvegarder.sh`.
-- Sur un autre PC : `git clone --recurse-submodules https://github.com/trmesz/apparence.git ~/Apparence` puis `./installer.sh`.
+- Sur un autre PC : `git clone --recurse-submodules https://github.com/trmesz/violette-theme-gnome.git ~/Apparence` puis `./installer.sh`.
 - Revenir en arrière : `./annuler.sh`.
 
 ## Modifier
 
-- Taille des noms au survol du dock : `theme/Violet/gnome-shell/gnome-shell.css`,
+- Taille des noms au survol du dock : `theme/Violette/gnome-shell/gnome-shell.css`,
   bloc `bulles-sans-fond`, ligne `font-size`.
 - Fond d'écran : remplacer `fonds/fond.jpg`.
 
