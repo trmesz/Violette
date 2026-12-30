@@ -27,6 +27,9 @@ Les fichiers sont liés au bureau : pas besoin de réinstaller après une modifi
 il suffit de se reconnecter. Ne pas déplacer ce dossier une fois installé.
 Les fichiers de `reglages` ne sont relus que par `installer.sh`.
 
+Les extensions `violette` et `dock-split-pins` ont chacune leur dépôt : leurs modifications
+s'enregistrent depuis leur dossier, `sauvegarder.sh` ne le fait pas.
+
 Non inclus : l'écran de connexion et l'écran de démarrage (réglages système).
 
 Orchis et Tela circle sont les œuvres de vinceliuice, sous licence GPL-3.0.
