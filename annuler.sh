@@ -2,7 +2,7 @@
 # Remet tout comme avant le premier installer.sh.
 set -euo pipefail
 DEST="${DEST:-$HOME}"
-AVANT="$DEST/.apparence-avant"
+AVANT="$DEST/.violette-theme-avant"
 [ -d "$AVANT" ] || { echo "Rien à annuler."; exit 0; }
 
 while IFS= read -r f; do

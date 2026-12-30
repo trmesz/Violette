@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enregistre l'apparence actuelle dans ce dossier puis l'envoie sur GitHub.
+# Enregistre le thème Violette actuel dans ce dossier puis l'envoie sur GitHub.
 set -euo pipefail
 PACK="$(dirname "$(readlink -f "$0")")"
 cd "$PACK"

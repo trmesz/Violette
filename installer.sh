@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Met en place mon apparence. Le bureau pointe vers ce dossier (liens) :
+# Met en place Violette, mon thème GNOME. Le bureau pointe vers ce dossier (liens) :
 # modifier un fichier ici modifie directement le bureau.
-# Tout ce qui est remplacé est gardé dans ~/.apparence-avant (pour annuler.sh).
+# Tout ce qui est remplacé est gardé dans ~/.violette-theme-avant (pour annuler.sh).
 # DEST=/un/autre/dossier ./installer.sh : essai sur les fichiers, sans toucher à GNOME.
 set -euo pipefail
 PACK="$(dirname "$(readlink -f "$0")")"
 DEST="${DEST:-$HOME}"
-AVANT="$DEST/.apparence-avant"
+AVANT="$DEST/.violette-theme-avant"
 mkdir -p "$AVANT/fichiers"
 
 # lier <fichier du pack> <chemin relatif au dossier personnel>
@@ -42,7 +42,7 @@ for f in "$PACK"/applications/*.desktop; do
   n="$(basename "$f")"; lier "applications/$n" ".local/share/applications/$n"
 done
 lier terminal/fastfetch              .config/fastfetch
-lier terminal/orchis-violette.palette  .local/share/org.gnome.Ptyxis/palettes/orchis-violette.palette
+lier terminal/violette.palette  .local/share/org.gnome.Ptyxis/palettes/violette.palette
 lier polices/JetBrainsMonoNerd       .local/share/fonts/JetBrainsMonoNerd
 lier config/fonts.conf               .config/fontconfig/fonts.conf
 lier config/bulles-couleur           .config/bulles-couleur
@@ -50,10 +50,10 @@ lier config/dock-split-pins.json     .config/dock-split-pins.json
 
 # Terminal : .bashrc charge terminal/terminal.bash au lieu de contenir le bloc
 rc="$DEST/.bashrc"
-if [ -f "$rc" ] && ! grep -q '# >>> apparence' "$rc"; then
+if [ -f "$rc" ] && ! grep -q '# >>> violette-theme' "$rc"; then
   [ -e "$AVANT/bashrc" ] || cp "$rc" "$AVANT/bashrc"
   sed -i '/^# --- prompt violet/,/^fastfetch$/d' "$rc"
-  printf '# >>> apparence\n[ -r "%s" ] && . "%s"\n# <<< apparence\n' \
+  printf '# >>> violette-theme\n[ -r "%s" ] && . "%s"\n# <<< violette-theme\n' \
     "$PACK/terminal/terminal.bash" "$PACK/terminal/terminal.bash" >> "$rc"
 fi
 
