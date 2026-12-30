@@ -1,0 +1,7 @@
+{
+  "uuid": "dock-taille@local",
+  "name": "Dock taille",
+  "description": "Met toutes les icônes du dock à la même taille visuelle, y compris les nouvelles applications.",
+  "shell-version": ["50"],
+  "version": 1
+}

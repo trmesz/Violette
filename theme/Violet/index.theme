@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Violet
+Comment=Mon thème violet, basé sur Orchis
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Violet
+MetacityTheme=Violet
+IconTheme=Tela-circle-purple-dark
+CursorTheme=Adwaita
+ButtonLayout=close,minimize,maximize:menu

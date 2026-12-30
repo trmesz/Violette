@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Counter-Strike 2
+Exec=steam steam://rungameid/730
+Icon=steam_icon_730
+StartupWMClass=cs2
+Categories=Game;

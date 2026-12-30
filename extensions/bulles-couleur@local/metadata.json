@@ -1,0 +1,6 @@
+{
+  "uuid": "bulles-couleur@local",
+  "name": "Bulles en couleur",
+  "description": "Donne au nom affiché au survol la couleur de l'application, prise dans la palette du terminal.",
+  "shell-version": ["50"]
+}
