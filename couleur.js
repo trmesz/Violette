@@ -1,6 +1,6 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 
-// couleurs du terminal (palette « Orchis Violet » de Ptyxis)
+// couleurs du terminal (palette « Orchis Violette » de Ptyxis)
 export const PALETTE = ['#F38BA8', '#FAB387', '#F9E2AF', '#A6E3A1', '#94E2D5', '#89B4FA', '#D69EE6'];
 export const ACCENT = '#D69EE6'; // icônes noires, blanches ou grises
 
