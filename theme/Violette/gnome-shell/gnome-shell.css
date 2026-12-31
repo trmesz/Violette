@@ -5236,7 +5236,6 @@ StWidget.focused .app-grid-running-dot {
   font-weight: bold;
 }
 
-/* >>> barre-transparente */
 /* !important : le style d'Ubuntu force la barre en #131313 */
 #panelBox #panel {
   background-color: rgba(74, 53, 77, 0.4) !important;
@@ -5247,21 +5246,15 @@ StWidget.focused .app-grid-running-dot {
 #panelBox #panel:overview {
   background-color: transparent !important;
 }
-/* <<< barre-transparente */
-/* >>> texte-lisible */
 #panelBox #panel StLabel {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
-/* <<< texte-lisible */
-/* >>> dock-assorti : même violet et même transparence que la barre du haut */
 #dashtodockContainer.bottom #dash .dash-background,
 #dashtodockContainer.bottom.shrink #dash .dash-background {
   background-color: rgba(74, 53, 77, 0.4) !important;
   border: none !important;
   box-shadow: none !important;
 }
-/* <<< dock-assorti */
-/* >>> alt-tab-assorti : même violet et même police que la barre du haut et le dock */
 .switcher-popup .switcher-list {
   background-color: rgba(74, 53, 77, 0.82) !important;
   border: 1px solid rgba(214, 158, 230, 0.35);
@@ -5290,13 +5283,9 @@ StWidget.focused .app-grid-running-dot {
 .switcher-popup .switcher-list .item-box StLabel {
   font-size: 11px;
 }
-/* <<< alt-tab-assorti */
-/* >>> texte-systeme : même police que la barre du haut dans tous les menus, bulles et fenêtres du bureau */
 stage {
   font-family: "JetBrainsMono Nerd Font";
 }
-/* <<< texte-systeme */
-/* >>> bulles-sans-fond : noms au survol (dock, vue d'ensemble, capture d'écran) */
 .dash-label,
 .window-caption,
 .screenshot-ui-tooltip {
@@ -5309,8 +5298,6 @@ stage {
   color: white;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
-/* <<< bulles-sans-fond */
-/* >>> couleurs-assorties : même violet que la barre du haut, le dock et l'alt-tab */
 .dash-label,
 .window-caption,
 .screenshot-ui-tooltip {
@@ -5348,4 +5335,3 @@ stage {
 .datemenu-today-button .date-label {
   color: #d69ee6;
 }
-/* <<< couleurs-assorties */

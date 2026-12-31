@@ -31,7 +31,7 @@
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;214;158;230m── système ───────────────────────"
+      "format": "\u001b[38;2;214;158;230m── system ────────────────────────"
     },
     {
       "type": "os",
@@ -40,17 +40,17 @@
     },
     {
       "type": "kernel",
-      "key": "  Noyau",
+      "key": "  Kernel",
       "keyColor": "38;2;214;158;230"
     },
     {
       "type": "uptime",
-      "key": "  Allumé",
+      "key": "  Uptime",
       "keyColor": "38;2;214;158;230"
     },
     {
       "type": "packages",
-      "key": "  Paquets",
+      "key": "  Packages",
       "keyColor": "38;2;214;158;230"
     },
     {
@@ -60,31 +60,31 @@
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;137;180;250m── bureau ────────────────────────"
+      "format": "\u001b[38;2;137;180;250m── desktop ───────────────────────"
     },
     {
       "type": "de",
-      "key": "  Bureau",
+      "key": "  Desktop",
       "keyColor": "38;2;137;180;250"
     },
     {
       "type": "theme",
-      "key": "  Thème",
+      "key": "  Theme",
       "keyColor": "38;2;137;180;250"
     },
     {
       "type": "icons",
-      "key": "  Icônes",
+      "key": "  Icons",
       "keyColor": "38;2;137;180;250"
     },
     {
       "type": "terminalfont",
-      "key": "  Police",
+      "key": "  Font",
       "keyColor": "38;2;137;180;250"
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;250;179;135m── matériel ──────────────────────"
+      "format": "\u001b[38;2;250;179;135m── hardware ──────────────────────"
     },
     {
       "type": "cpu",
@@ -104,16 +104,16 @@
     },
     {
       "type": "display",
-      "key": "  Écran",
+      "key": "  Display",
       "keyColor": "38;2;250;179;135"
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;166;227;161m── stockage & réseau ─────────────"
+      "format": "\u001b[38;2;166;227;161m── storage & network ─────────────"
     },
     {
       "type": "disk",
-      "key": "  Disque",
+      "key": "  Disk",
       "keyColor": "38;2;166;227;161",
       "folders": "/"
     },

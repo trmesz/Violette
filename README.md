@@ -1,35 +1,39 @@
-# Violette : mon thème GNOME
+# Violette-gnometheme
 
-| Dossier | Contenu |
+My GNOME theme.
+
+| Folder | Contents |
 |---|---|
-| `theme/Violette` | le thème (fenêtres et bureau), basé sur Orchis |
-| `extensions` | les extensions GNOME (dock, barre, alt-tab, bulles…) |
-| `icones` | Tela circle violet et mes icônes d'applications |
-| `applications` | les lanceurs qui utilisent ces icônes |
-| `terminal` | invite violette, fastfetch, palette de couleurs |
-| `polices` | JetBrainsMono Nerd Font |
-| `fonds` | le fond d'écran (`fond.jpg`) |
-| `reglages` | les réglages GNOME appliqués à l'installation |
-| `config` | polices par défaut, réglages du dock et des bulles |
+| `theme/Violette` | the theme (windows and desktop), based on Orchis |
+| `extensions` | GNOME extensions (dock, top bar, Alt-Tab, tooltips…) |
+| `icons` | purple Tela circle and my custom application icons |
+| `applications` | launchers that use these icons |
+| `terminal` | purple prompt, fastfetch, color palette |
+| `fonts` | JetBrainsMono Nerd Font |
+| `wallpapers` | the wallpaper (`wallpaper.jpg`) |
+| `settings` | GNOME settings applied at installation |
+| `config` | default fonts, dock and tooltip settings |
 
-- Installer : `./installer.sh`, puis fermer la session et se reconnecter.
-- Sauvegarder et envoyer sur GitHub : `./sauvegarder.sh`.
-- Sur un autre PC : `git clone --recurse-submodules https://github.com/trmesz/violette-theme-gnome.git ~/Violette-Theme` puis `./installer.sh`.
-- Revenir en arrière : `./annuler.sh`.
+- Install: `./install.sh`, then log out and back in.
+- Save and push to GitHub: `./backup.sh`.
+- On another computer: `git clone --recurse-submodules https://github.com/trmesz/Violette-gnometheme.git ~/Violette-Theme` then `./install.sh`.
+- Undo: `./uninstall.sh`.
+- Try the file links without touching GNOME: `DEST=/some/other/folder ./install.sh`.
 
-## Modifier
+## Customizing
 
-- Taille des noms au survol du dock : `theme/Violette/gnome-shell/gnome-shell.css`,
-  bloc `bulles-sans-fond`, ligne `font-size`.
-- Fond d'écran : remplacer `fonds/fond.jpg`.
+- Size of the names shown when hovering the dock: `theme/Violette/gnome-shell/gnome-shell.css`,
+  `font-size` in the `.dash-label` rule.
+- Wallpaper: replace `wallpapers/wallpaper.jpg`.
 
-Les fichiers sont liés au bureau : pas besoin de réinstaller après une modification,
-il suffit de se reconnecter. Ne pas déplacer ce dossier une fois installé.
-Les fichiers de `reglages` ne sont relus que par `installer.sh`.
+The files are linked to the desktop: no need to reinstall after editing one,
+just log out and back in. Do not move this folder once installed.
+The files in `settings` are only read by `install.sh`.
+Anything replaced by the installation is kept in `~/.violette-theme-backup`.
 
-Les extensions `violette` et `dock-split-pins` ont chacune leur dépôt : leurs modifications
-s'enregistrent depuis leur dossier, `sauvegarder.sh` ne le fait pas.
+The `violette` and `dock-split-pins` extensions each have their own repository: their changes
+are committed from their own folder, `backup.sh` does not do it.
 
-Non inclus : l'écran de connexion et l'écran de démarrage (réglages système).
+Not included: the login screen and the boot screen (system settings).
 
-Orchis et Tela circle sont les œuvres de vinceliuice, sous licence GPL-3.0.
+Orchis and Tela circle are the work of vinceliuice, licensed under GPL-3.0.

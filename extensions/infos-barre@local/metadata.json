@@ -1,7 +1,7 @@
 {
   "uuid": "infos-barre@local",
-  "name": "Infos dans la barre",
-  "description": "Affiche les performances, le réseau et le volume en texte dans la barre du haut.",
+  "name": "Panel info",
+  "description": "Shows performance, network and volume as text in the top bar.",
   "shell-version": ["50"],
   "version": 1
 }

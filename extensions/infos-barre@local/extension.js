@@ -11,268 +11,258 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
-const COULEURS = {perf: '#89b4fa', reseau: '#a6e3a1', son: '#fab387', batterie: '#cba6f7'};
-const INTERVALLE = 3; // secondes entre deux mesures
+const COLORS = {perf: '#89b4fa', network: '#a6e3a1', sound: '#fab387', battery: '#cba6f7'};
+const INTERVAL = 3;
 
-const texte = couleur => {
-    const etiquette = new St.Label({
+const makeLabel = color => {
+    const label = new St.Label({
         y_align: Clutter.ActorAlign.CENTER,
-        style: `color: ${couleur}; padding: 0 4px;`,
+        style: `color: ${color}; padding: 0 4px;`,
     });
-    // jamais de « … » : une valeur coupée ne sert à rien
-    etiquette.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-    return etiquette;
+    label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    return label;
 };
 
-// « DualSense Wireless Controller » -> « DualSense », « Logitech G502 X PLUS » -> « G502 X PLUS »
-function nomCourt(modele) {
-    // familles de manettes : un seul nom, quel que soit le modèle exact
-    const famille = ['Xbox', 'DualSense', 'DualShock']
-        .find(f => new RegExp(f, 'i').test(modele ?? ''));
-    if (famille)
-        return famille;
-    if (/^(wireless )?controller$/i.test(modele ?? ''))
-        return 'Manette';
-    const nom = (modele ?? '')
+function shortName(model) {
+    const family = ['Xbox', 'DualSense', 'DualShock']
+        .find(f => new RegExp(f, 'i').test(model ?? ''));
+    if (family)
+        return family;
+    if (/^(wireless )?controller$/i.test(model ?? ''))
+        return 'Controller';
+    const name = (model ?? '')
         .replace(/^(Logitech|Sony|Microsoft|Razer|Corsair|SteelSeries)\s+/i, '')
         .replace(/(\s+(Wireless|Bluetooth|Gaming|Controller|Mouse|Keyboard|Headset))+$/i, '')
         .replace(/\s+PLUS\b/i, '+')
-        .trim() || 'Périphérique';
-    return nom.length > 16 ? `${nom.slice(0, 15)}…` : nom;
+        .trim() || 'Device';
+    return name.length > 16 ? `${name.slice(0, 15)}…` : name;
 }
 
-const lire = chemin =>
-    new TextDecoder().decode(GLib.file_get_contents(chemin)[1]);
+const readFile = path =>
+    new TextDecoder().decode(GLib.file_get_contents(path)[1]);
 
-// Capteur de température du processeur (AMD : k10temp, Intel : coretemp)
-function capteurCpu() {
+function findCpuSensor() {
     for (let i = 0; i < 32; i++) {
-        const dossier = `/sys/class/hwmon/hwmon${i}`;
+        const directory = `/sys/class/hwmon/hwmon${i}`;
         try {
-            if (['k10temp', 'coretemp'].includes(lire(`${dossier}/name`).trim()))
-                return `${dossier}/temp1_input`;
+            if (['k10temp', 'coretemp'].includes(readFile(`${directory}/name`).trim()))
+                return `${directory}/temp1_input`;
         } catch {}
     }
     return null;
 }
 
-export default class InfosBarre extends Extension {
+export default class PanelInfo extends Extension {
     enable() {
-        this._annulation = new Gio.Cancellable();
-        this._cpuAvant = null;
+        this._cancellable = new Gio.Cancellable();
+        this._previousCpu = null;
         this._gpu = '';
-        this._capteur = capteurCpu();
+        this._sensor = findCpuSensor();
 
-        // Un seul bloc (appareils puis performances) : rien ne peut s'intercaler
-        this._bouton = new PanelMenu.Button(0.0, 'Infos', true);
-        const groupe = new St.BoxLayout();
-        this._boiteBatteries = new St.BoxLayout();
-        this._perf = texte(COULEURS.perf);
+        this._button = new PanelMenu.Button(0.0, 'Info', true);
+        const box = new St.BoxLayout();
+        this._batteryBox = new St.BoxLayout();
+        this._perf = makeLabel(COLORS.perf);
         this._perf.style += ' margin-left: 16px;';
-        groupe.add_child(this._boiteBatteries);
-        groupe.add_child(this._perf);
-        this._bouton.add_child(groupe);
-        Main.panel.addToStatusArea(this.uuid, this._bouton, 0, 'right');
-        this._placer();
-        Main.panel._rightBox.connectObject('child-added', () => this._placer(), this);
-        this._mesurer();
-        this._minuteur = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVALLE, () => {
-            this._mesurer();
+        box.add_child(this._batteryBox);
+        box.add_child(this._perf);
+        this._button.add_child(box);
+        Main.panel.addToStatusArea(this.uuid, this._button, 0, 'right');
+        this._reposition();
+        Main.panel._rightBox.connectObject('child-added', () => this._reposition(), this);
+        this._measure();
+        this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVAL, () => {
+            this._measure();
             return GLib.SOURCE_CONTINUE;
         });
 
-        // Batterie des périphériques sans fil : un bloc par appareil
         this._batteries = new Map();
         this._upower = UPower.Client.new();
         this._upower.connectObject(
-            'device-added', (_c, appareil) => this._ajouterBatterie(appareil),
-            'device-removed', (_c, chemin) => this._retirerBatterie(chemin), this);
-        for (const appareil of this._upower.get_devices())
-            this._ajouterBatterie(appareil);
+            'device-added', (_c, device) => this._addBattery(device),
+            'device-removed', (_c, path) => this._removeBattery(path), this);
+        for (const device of this._upower.get_devices())
+            this._addBattery(device);
 
-        // Les icônes réseau et son sont créées un peu après le démarrage
-        let essais = 0;
-        this._attente = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+        let attempts = 0;
+        this._startupTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
             const qs = Main.panel.statusArea.quickSettings;
             if (qs?._volumeOutput && qs._network !== undefined) {
-                this._ajouterSon(qs._volumeOutput);
+                this._addSound(qs._volumeOutput);
                 if (qs._network)
-                    this._ajouterReseau(qs._network);
-            } else if (++essais < 20) {
+                    this._addNetwork(qs._network);
+            } else if (++attempts < 20) {
                 return GLib.SOURCE_CONTINUE;
             }
-            this._attente = null;
+            this._startupTimer = null;
             return GLib.SOURCE_REMOVE;
         });
     }
 
-    // tout à gauche : les icônes des applications restent entre ce bloc et le réseau
-    _placer() {
-        if (this._bouton)
-            Main.panel._rightBox.set_child_at_index(this._bouton.container, 0);
+    _reposition() {
+        if (this._button)
+            Main.panel._rightBox.set_child_at_index(this._button.container, 0);
     }
 
-    _mesurer() {
-        const c = lire('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1, 9).map(Number);
+    _measure() {
+        const c = readFile('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1, 9).map(Number);
         const total = c.reduce((a, b) => a + b, 0);
-        const repos = c[3] + c[4];
+        const idle = c[3] + c[4];
         let cpu = 0;
-        if (this._cpuAvant && total > this._cpuAvant.total)
-            cpu = 100 * (1 - (repos - this._cpuAvant.repos) / (total - this._cpuAvant.total));
-        this._cpuAvant = {total, repos};
+        if (this._previousCpu && total > this._previousCpu.total)
+            cpu = 100 * (1 - (idle - this._previousCpu.idle) / (total - this._previousCpu.total));
+        this._previousCpu = {total, idle};
 
-        const memoire = lire('/proc/meminfo');
-        const champ = nom => Number(memoire.match(new RegExp(`^${nom}:\\s+(\\d+)`, 'm'))[1]);
-        const ram = 100 * (1 - champ('MemAvailable') / champ('MemTotal'));
+        const memory = readFile('/proc/meminfo');
+        const field = name => Number(memory.match(new RegExp(`^${name}:\\s+(\\d+)`, 'm'))[1]);
+        const ram = 100 * (1 - field('MemAvailable') / field('MemTotal'));
 
-        const temperature = this._capteur
-            ? ` ${Math.round(Number(lire(this._capteur)) / 1000)}°` : '';
+        const temperature = this._sensor
+            ? ` ${Math.round(Number(readFile(this._sensor)) / 1000)}°` : '';
 
         this._perf.text = `CPU ${Math.round(cpu)}%${temperature}  RAM ${Math.round(ram)}%${this._gpu}`;
-        this._mesurerGpu();
+        this._measureGpu();
     }
 
-    _mesurerGpu() {
+    _measureGpu() {
         if (!GLib.find_program_in_path('nvidia-smi'))
             return;
-        const processus = Gio.Subprocess.new(
+        const process = Gio.Subprocess.new(
             ['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits'],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
-        processus.communicate_utf8_async(null, this._annulation, (p, resultat) => {
+        process.communicate_utf8_async(null, this._cancellable, (p, result) => {
             try {
-                const [, sortie] = p.communicate_utf8_finish(resultat);
-                const [usage, temperature] = sortie.split('\n')[0].split(',').map(v => v.trim());
+                const [, stdout] = p.communicate_utf8_finish(result);
+                const [usage, temperature] = stdout.split('\n')[0].split(',').map(v => v.trim());
                 if (p.get_successful())
                     this._gpu = `  GPU ${usage}% ${temperature}°`;
             } catch (e) {
                 if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    console.warn(`Infos barre (GPU) : ${e.message}`);
+                    console.warn(`Panel info (GPU): ${e.message}`);
             }
         });
     }
 
-    _ajouterBatterie(appareil) {
-        // ni la batterie de l'ordinateur ni le secteur
-        if (appareil.power_supply || appareil.kind === UPower.DeviceKind.LINE_POWER)
+    _addBattery(device) {
+        if (device.power_supply || device.kind === UPower.DeviceKind.LINE_POWER)
             return;
-        const chemin = appareil.get_object_path();
-        if (this._batteries.has(chemin))
+        const path = device.get_object_path();
+        if (this._batteries.has(path))
             return;
-        const bloc = new St.BoxLayout({style: 'margin-left: 10px;'});
-        const icone = new St.Icon({style_class: 'system-status-icon'});
-        const etiquette = texte(COULEURS.batterie);
-        bloc.add_child(icone);
-        bloc.add_child(etiquette);
-        this._boiteBatteries.add_child(bloc);
+        const block = new St.BoxLayout({style: 'margin-left: 10px;'});
+        const icon = new St.Icon({style_class: 'system-status-icon'});
+        const label = makeLabel(COLORS.battery);
+        block.add_child(icon);
+        block.add_child(label);
+        this._batteryBox.add_child(block);
 
-        const afficher = () => {
-            bloc.visible = appareil.is_present && appareil.percentage > 0;
-            icone.icon_name = appareil.icon_name || 'battery-symbolic';
-            this._nommerBatteries();
+        const refresh = () => {
+            block.visible = device.is_present && device.percentage > 0;
+            icon.icon_name = device.icon_name || 'battery-symbolic';
+            this._labelBatteries();
         };
-        this._batteries.set(chemin, {appareil, bloc, etiquette});
-        appareil.connectObject('notify', afficher, this);
-        afficher();
+        this._batteries.set(path, {device, block, label});
+        device.connectObject('notify', refresh, this);
+        refresh();
     }
 
-    // Appareils de même nom : « DualSense 1 », « DualSense 2 »… dans l'ordre de connexion
-    _nommerBatteries() {
-        const visibles = [...this._batteries.values()].filter(b => b.bloc.visible);
-        const noms = visibles.map(b => nomCourt(b.appareil.model));
-        const rangs = new Map();
-        visibles.forEach(({appareil, etiquette}, i) => {
-            const nom = noms[i];
-            const rang = (rangs.get(nom) ?? 0) + 1;
-            rangs.set(nom, rang);
-            const numero = noms.filter(n => n === nom).length > 1 ? ` ${rang}` : '';
-            etiquette.text = `${nom}${numero} ${Math.round(appareil.percentage)}%`;
+    _labelBatteries() {
+        const visible = [...this._batteries.values()].filter(b => b.block.visible);
+        const names = visible.map(b => shortName(b.device.model));
+        const ranks = new Map();
+        visible.forEach(({device, label}, i) => {
+            const name = names[i];
+            const rank = (ranks.get(name) ?? 0) + 1;
+            ranks.set(name, rank);
+            const suffix = names.filter(n => n === name).length > 1 ? ` ${rank}` : '';
+            label.text = `${name}${suffix} ${Math.round(device.percentage)}%`;
         });
     }
 
-    _retirerBatterie(chemin) {
-        const batterie = this._batteries.get(chemin);
-        if (!batterie)
+    _removeBattery(path) {
+        const battery = this._batteries.get(path);
+        if (!battery)
             return;
-        batterie.appareil.disconnectObject(this);
-        batterie.bloc.destroy();
-        this._batteries.delete(chemin);
-        this._nommerBatteries();
+        battery.device.disconnectObject(this);
+        battery.block.destroy();
+        this._batteries.delete(path);
+        this._labelBatteries();
     }
 
-    _ajouterSon(indicateur) {
-        this._indicateurSon = indicateur;
-        this._son = texte(COULEURS.son);
-        indicateur.add_child(this._son);
-        this._mixeur = Volume.getMixerControl();
-        this._mixeur.connectObject(
-            'state-changed', () => this._suivreSortie(),
-            'default-sink-changed', () => this._suivreSortie(), this);
-        this._suivreSortie();
+    _addSound(indicator) {
+        this._soundIndicator = indicator;
+        this._soundLabel = makeLabel(COLORS.sound);
+        indicator.add_child(this._soundLabel);
+        this._mixer = Volume.getMixerControl();
+        this._mixer.connectObject(
+            'state-changed', () => this._followSink(),
+            'default-sink-changed', () => this._followSink(), this);
+        this._followSink();
     }
 
-    _suivreSortie() {
-        this._sortie?.disconnectObject(this);
-        this._sortie = this._mixeur.get_default_sink();
-        this._sortie?.connectObject(
-            'notify::volume', () => this._afficherSon(),
-            'notify::is-muted', () => this._afficherSon(), this);
-        this._afficherSon();
+    _followSink() {
+        this._sink?.disconnectObject(this);
+        this._sink = this._mixer.get_default_sink();
+        this._sink?.connectObject(
+            'notify::volume', () => this._showVolume(),
+            'notify::is-muted', () => this._showVolume(), this);
+        this._showVolume();
     }
 
-    _afficherSon() {
-        if (!this._sortie) {
-            this._son.text = '';
+    _showVolume() {
+        if (!this._sink) {
+            this._soundLabel.text = '';
             return;
         }
-        const pourcent = Math.round(100 * this._sortie.volume / this._mixeur.get_vol_max_norm());
-        this._son.text = this._sortie.is_muted ? 'Muet' : `${pourcent}%`;
+        const percent = Math.round(100 * this._sink.volume / this._mixer.get_vol_max_norm());
+        this._soundLabel.text = this._sink.is_muted ? 'Muted' : `${percent}%`;
     }
 
-    _ajouterReseau(indicateur) {
-        this._reseau = texte(COULEURS.reseau);
-        indicateur.add_child(this._reseau);
-        NM.Client.new_async(this._annulation, (_o, resultat) => {
+    _addNetwork(indicator) {
+        this._networkLabel = makeLabel(COLORS.network);
+        indicator.add_child(this._networkLabel);
+        NM.Client.new_async(this._cancellable, (_o, result) => {
             try {
-                this._nm = NM.Client.new_finish(resultat);
+                this._nm = NM.Client.new_finish(result);
             } catch (e) {
                 if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    console.warn(`Infos barre (réseau) : ${e.message}`);
+                    console.warn(`Panel info (network): ${e.message}`);
                 return;
             }
-            this._nm.connectObject('notify::primary-connection', () => this._afficherReseau(), this);
-            this._afficherReseau();
+            this._nm.connectObject('notify::primary-connection', () => this._showNetwork(), this);
+            this._showNetwork();
         });
     }
 
-    _afficherReseau() {
-        const connexion = this._nm.primary_connection;
-        if (!connexion)
-            this._reseau.text = 'Hors ligne';
-        else if (connexion.get_connection_type() === '802-3-ethernet')
-            this._reseau.text = 'Ethernet';
+    _showNetwork() {
+        const connection = this._nm.primary_connection;
+        if (!connection)
+            this._networkLabel.text = 'Offline';
+        else if (connection.get_connection_type() === '802-3-ethernet')
+            this._networkLabel.text = 'Ethernet';
         else
-            this._reseau.text = connexion.get_id(); // nom du Wi-Fi
+            this._networkLabel.text = connection.get_id();
     }
 
     disable() {
-        this._annulation.cancel();
+        this._cancellable.cancel();
         Main.panel._rightBox.disconnectObject(this);
         this._upower?.disconnectObject(this);
-        for (const chemin of [...this._batteries.keys()])
-            this._retirerBatterie(chemin);
+        for (const path of [...this._batteries.keys()])
+            this._removeBattery(path);
         this._upower = null;
-        if (this._minuteur)
-            GLib.source_remove(this._minuteur);
-        if (this._attente)
-            GLib.source_remove(this._attente);
-        this._mixeur?.disconnectObject(this);
-        this._sortie?.disconnectObject(this);
+        if (this._timer)
+            GLib.source_remove(this._timer);
+        if (this._startupTimer)
+            GLib.source_remove(this._startupTimer);
+        this._mixer?.disconnectObject(this);
+        this._sink?.disconnectObject(this);
         this._nm?.disconnectObject(this);
-        this._son?.destroy();
-        this._reseau?.destroy();
-        this._bouton?.destroy();
-        this._indicateurSon?._syncIndicatorsVisible();
-        this._minuteur = this._attente = this._mixeur = this._sortie = this._nm = null;
-        this._boiteBatteries = this._son = this._reseau = this._bouton = this._perf = this._indicateurSon = null;
+        this._soundLabel?.destroy();
+        this._networkLabel?.destroy();
+        this._button?.destroy();
+        this._soundIndicator?._syncIndicatorsVisible();
+        this._timer = this._startupTimer = this._mixer = this._sink = this._nm = null;
+        this._batteryBox = this._soundLabel = this._networkLabel = this._button = this._perf = this._soundIndicator = null;
     }
 }
