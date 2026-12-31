@@ -5263,15 +5263,10 @@ StWidget.focused .app-grid-running-dot {
   padding: 14px;
 }
 .switcher-popup .switcher-list .item-box {
-  border: 2px solid transparent;
   border-radius: 14px;
-}
-.switcher-popup .switcher-list .item-box:outlined {
-  border-color: rgba(214, 158, 230, 0.45);
 }
 .switcher-popup .switcher-list .item-box:selected {
   background-color: rgba(186, 104, 200, 0.35) !important;
-  border-color: #d69ee6;
 }
 .switcher-popup .switcher-list StLabel {
   font-family: "JetBrainsMono Nerd Font";
