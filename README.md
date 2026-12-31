@@ -69,6 +69,22 @@ The files in `settings` are only read by `install.sh`.
 `./backup.sh` saves the current settings in the repository and pushes it to GitHub.
 The `dock-split-pins` extension has its own repository: commit its changes from its folder.
 
+## Sizes look wrong on your screen?
+
+Violette was designed on a 2560×1440 screen at 100% scale. On another screen, adjust what looks off:
+
+| Problem | Fix |
+|---|---|
+| All text too big or too small | `gsettings set org.gnome.desktop.interface text-scaling-factor 0.9` (`1.0` is the default) |
+| Dock icons too big or too small | `gsettings set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 40` |
+| Names on dock hover | `font-size` in the `.dash-label` rule of `theme/Violette/gnome-shell/gnome-shell.css` |
+| Alt-Tab title | `font-size` in the `.switcher-popup .switcher-list StLabel` rule of the same file |
+| Top bar too crowded | `gnome-extensions disable infos-barre@local` |
+| Terminal window too large | `window-size` in `settings/ptyxis.ini`, then run `./install.sh` again |
+| Wallpaper cropped (screen not 16:9) | replace `wallpapers/wallpaper.jpg` |
+
+Log out and back in after editing the theme files.
+
 ## License and credits
 
 My own code is released under the [GNU GPL v3.0](LICENSE). This project includes modified or
