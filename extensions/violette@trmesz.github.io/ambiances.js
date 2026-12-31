@@ -138,7 +138,7 @@ export class Ambiances {
         for (const fond of trouves) {
             if (!groupes.has(fond.famille))
                 groupes.set(fond.famille, this._groupe(liste, fond.famille));
-            const actif = actuel.endsWith(`/wallpapers/${encodeURI(fond.nom)}`);
+            const actif = decodeURIComponent(actuel).endsWith(`/wallpapers/${fond.nom}`);
             const ligne = this._ligne(fond.titre, pastilles[fond.nom] ?? [], actif);
             ligne.connect('clicked', () => {
                 dialogue.close();

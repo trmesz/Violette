@@ -1,6 +1,6 @@
 # Violette
 
-**Violette is a set of themes for the GNOME desktop**: the original purple theme, 14 color variations **and a generator that
+**Violette is a set of themes for the GNOME desktop**: the original purple theme, 13 color variations **and a generator that
 recolors it from another wallpaper.** It restyles windows, the shell, the dock,
 Alt-Tab, icons, the terminal and the fonts, and comes with its own GNOME Shell extensions.
 
@@ -62,20 +62,20 @@ Violette calls a theme an *ambiance*: one wallpaper and the colors that go with 
 
 | Name | Family | Mode | Image in `wallpapers/` |
 |---|---|---|---|
-| Onyx | Black | black | `official/noir-onyx.webp` |
-| Prisme | Black | black | `official/noir-prisme.png` |
-| Numbat | Pink | dark | `official/rose-numbat.png` |
-| Écarlate | Red | dark | `official/rouge-ecarlate.png` |
-| Miel | Orange | dark | `official/orange-miel.jpg` |
-| Crépuscule | Orange | black | `official/orange-crepuscule.jpg` |
-| Ratons | Orange | dark | `official/orange-ratons.png` |
-| Forêt | Green | dark | `official/foret.png` |
-| Aurore | Green | black | `official/vert-aurore.webp` |
-| Brume | Blue | dark | `official/bleu-brume.jpg` |
-| Lavande | Purple | dark | `official/violet-lavande.jpg` |
-| Violette | Purple | dark | `wallpaper.jpg` |
-| Comète | Purple | dark | `official/violet-comete.png` |
-| Graphite | Grey | black | `official/gris-vagues.jpg` |
+| Onyx | Black | black | `official/Onyx.webp` |
+| Prisme | Black | black | `official/Prisme.png` |
+| Numbat | Pink | dark | `official/Numbat.png` |
+| Écarlate | Red | dark | `official/Écarlate.png` |
+| Miel | Orange | dark | `official/Miel.jpg` |
+| Crépuscule | Orange | black | `official/Crépuscule.jpg` |
+| Ratons | Orange | dark | `official/Ratons.png` |
+| Forêt | Green | dark | `official/Forêt.png` |
+| Aurore | Green | black | `official/Aurore.webp` |
+| Brume | Blue | dark | `official/Brume.jpg` |
+| Lavande | Purple | dark | `official/Lavande.jpg` |
+| Violette | Purple | dark | `Violette.jpg` |
+| Comète | Purple | dark | `official/Comète.png` |
+| Graphite | Grey | black | `official/Graphite.jpg` |
 
 **Pick one with Super+W.** Move with the mouse or the arrow keys, preview on the right, click or press Enter
 to apply, Escape to close.
@@ -84,8 +84,8 @@ to apply, Escape to close.
 
 | Command | Effect |
 |---|---|
-| `accord official/rose-numbat.png` | apply an ambiance |
-| `accord wallpaper.jpg` | go back to the original Violette |
+| `accord official/Numbat.png` | apply an ambiance |
+| `accord Violette.jpg` | go back to the original Violette |
 | `accord ~/Pictures/photo.jpg` | make a theme from any image and apply it |
 | `accord prepare <image>` | generate the theme without applying it |
 | `accord apply <image>` | apply, generating only if the theme does not exist yet |
@@ -170,7 +170,7 @@ The files in `settings` are only read by `install.sh`.
 | Size of the names shown when hovering the dock | `font-size` in the `.dash-label` rule of `theme/Violette/gnome-shell/gnome-shell.css` |
 | Animation speed | the constants at the top of `extensions/violette@trmesz.github.io/animations.js` |
 | Lock screen blur and brightness | `FLOU` and `LUMINOSITE` in `extensions/violette@trmesz.github.io/lockScreen.js` |
-| Wallpaper | replace `wallpapers/wallpaper.jpg` |
+| Wallpaper | replace `wallpapers/Violette.jpg` |
 
 ## Save your changes
 
@@ -190,7 +190,7 @@ Violette was designed on a 2560×1440 screen at 100% scale. On another screen, a
 | Alt-Tab title | `font-size` in the `.switcher-popup .switcher-list StLabel` rule of the same file |
 | Top bar too crowded | `gnome-extensions disable infos-barre@local` |
 | Terminal window too large | `window-size` in `settings/ptyxis.ini`, then run `./install.sh` again |
-| Wallpaper cropped (screen not 16:9) | replace `wallpapers/wallpaper.jpg` |
+| Wallpaper cropped (screen not 16:9) | replace `wallpapers/Violette.jpg` |
 
 Log out and back in after editing the theme files.
 

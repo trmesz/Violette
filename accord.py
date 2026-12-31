@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,7 +22,7 @@ PACK = Path(__file__).resolve().parent
 MAISON = Path.home()
 CONFIG = MAISON / '.config'
 FONDS = PACK / 'wallpapers'
-FOND_ORIGINE = FONDS / 'wallpaper.jpg'
+FOND_ORIGINE = FONDS / 'Violette.jpg'
 CATALOGUE = json.loads((FONDS / 'catalogue.json').read_text())
 CACHE = MAISON / '.cache' / 'violette'
 THEME_ORIGINE = PACK / 'theme' / 'Violette'
@@ -108,7 +109,8 @@ class Ambiance:
         if self.origine:
             self.nom, self.teinte, self.force = 'Violette', TEINTE_ORIGINE, 1
         else:
-            slug = re.sub(r'[^a-z0-9]+', '-', image.stem.lower()).strip('-')
+            sans_accents = unicodedata.normalize('NFKD', image.stem).encode('ascii', 'ignore').decode()
+            slug = re.sub(r'[^a-z0-9]+', '-', sans_accents.lower()).strip('-')
             self.nom = f'Accord-{slug}'
             self.teinte, self.force = ((reglage['teinte'], reglage['force']) if 'teinte' in reglage
                                        else dominante(image))

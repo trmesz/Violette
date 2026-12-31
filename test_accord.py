@@ -19,6 +19,8 @@ assert sarcelle.teinter((0, 0, 0)) == (0, 0, 0)
 assert sarcelle.teinter((33, 33, 33)) != (33, 33, 33)
 assert sarcelle.recolorer('rgba(0, 0, 0, 0.25)') == 'rgba(0, 0, 0, 0.25)'
 assert origine.arbre() == 'wisteria' and sarcelle.arbre() == 'cedar'
+assert all(accord.Path(cle).stem == reglage['nom'] for cle, reglage in accord.CATALOGUE.items())
+assert accord.Ambiance(accord.FONDS / 'official/Écarlate.png').nom == 'Accord-ecarlate'
 assert accord.CATALOGUE and all({'famille', 'nom'} <= reglage.keys() for reglage in accord.CATALOGUE.values())
 assert all(reglage.get('mode', 'sombre') in accord.SURFACES for reglage in accord.CATALOGUE.values())
 
@@ -43,7 +45,7 @@ for nom, reglage in accord.CATALOGUE.items():
     if reglage.get('mode') == 'clair':
         assert luminance(fond) > 0.7 > 0.1 > luminance(texte), nom
 
-blanc = accord.Ambiance(accord.FONDS / 'official/gris-vagues.jpg', 'clair')
+blanc = accord.Ambiance(accord.FONDS / 'official/Graphite.jpg', 'clair')
 assert blanc.recolorer('a {color: white}') == 'a {color: #1F1F1F}'
 assert blanc.recolorer('a {background-color: #ba68c8; color: white}').endswith('color: white}')
 assert blanc.recolorer('@define-color window_fg_color white;') == '@define-color window_fg_color #1F1F1F;'

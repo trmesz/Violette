@@ -12,4 +12,4 @@ if [ "$TERM" != dumb ] && [ -r /usr/lib/git-core/git-sh-prompt ]; then
     PROMPT_COMMAND="_prompt_violet${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 fi
 
-fastfetch
+if command -v fastfetch >/dev/null; then fastfetch; fi
