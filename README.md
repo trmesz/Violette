@@ -1,6 +1,7 @@
 # Violette
 
-**Violette is a purple theme for the GNOME desktop.** It restyles windows, the shell, the dock,
+**Violette is a set of themes for the GNOME desktop**: the original purple theme, and a generator that
+recolors it from a wallpaper. It restyles windows, the shell, the dock,
 Alt-Tab, icons, the terminal and the fonts, and comes with its own GNOME Shell extensions.
 
 Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not been tested.
@@ -19,21 +20,12 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 - A purple terminal prompt, color palette and fastfetch summary.
 - JetBrainsMono Nerd Font and a wallpaper.
 
-## Ambiances
+## Requirements
 
-Press Super+W to pick an ambiance. It recolors the theme, icons, top bar, dock, terminal, fastfetch, btop,
-cava and lock screen. From a terminal: `accord official/rose-numbat.png`. The `Violette` ambiance restores
-the original colors. Any image added to `wallpapers/` becomes an ambiance.
-
-`wallpapers/catalogue.json` sets each one: family (`famille`), name (`nom`), hue (`teinte`), color strength
-(`force`), `mode` (`sombre` dark, `noir` black, `clair` light), window tint (`surface`) and accent
-brightness (`eclat`).
-
-The official wallpapers come from the Ubuntu packages named in `source`. They are not stored here:
-`install.sh` downloads them with `accord fetch`. Each author keeps their rights, see the `copyright` file of
-the package.
-
-`~/.local/libexec/bonsai` shows the tree of the current ambiance. Test the colors with `python3 test_accord.py`.
+- Ubuntu with GNOME Shell 50 and Ubuntu Dock.
+- `python3-gi` and `python3-pil` for the theme generator.
+- Optional: [GPU Screen Recorder](https://flathub.org/apps/com.dec05eba.gpu_screen_recorder) (Flatpak) for the
+  recording button, Solaar for Logitech devices, Resources, Ptyxis, fastfetch, btop, cava.
 
 ## Install
 
@@ -49,12 +41,101 @@ Then log out and back in. Do not move the folder afterwards: the desktop links t
 
 `install.sh` applies the saved GNOME settings, including the list of enabled extensions and the wallpaper.
 Anything it replaces is kept in `~/.violette-theme-backup`.
+It also downloads the official wallpapers.
 
 ## Uninstall
 
 ```bash
 ~/Violette/uninstall.sh
 ```
+
+Generated `Accord-*` themes and icons stay in `~/.themes` and `~/.local/share/icons`: delete them by hand.
+
+## Themes
+
+Violette calls a theme an *ambiance*: one wallpaper and the colors that go with it.
+
+| Name | Family | Mode | Image in `wallpapers/` |
+|---|---|---|---|
+| Onyx | Black | black | `official/noir-onyx.webp` |
+| Prism | Black | black | `official/noir-prisme.png` |
+| Numbat | Pink | dark | `official/rose-numbat.png` |
+| Scarlet | Red | dark | `official/rouge-ecarlate.png` |
+| Honey | Orange | dark | `official/orange-miel.jpg` |
+| Dusk | Orange | black | `official/orange-crepuscule.jpg` |
+| Raccoons | Orange | dark | `official/orange-ratons.png` |
+| Forest | Green | dark | `official/foret.png` |
+| Aurora | Green | black | `official/vert-aurore.webp` |
+| Mist | Blue | dark | `official/bleu-brume.jpg` |
+| Lavender | Purple | dark | `official/violet-lavande.jpg` |
+| Violette | Purple | dark | `wallpaper.jpg` |
+| Comet | Purple | dark | `official/violet-comete.png` |
+| Graphite | Grey | black | `official/gris-vagues.jpg` |
+
+**Pick one with Super+W.** Move with the mouse or the arrow keys, preview on the right, click or press Enter
+to apply, Escape to close.
+
+**Or from a terminal** (`~/.local/bin` must be in your `PATH`):
+
+| Command | Effect |
+|---|---|
+| `accord official/rose-numbat.png` | apply an ambiance |
+| `accord wallpaper.jpg` | go back to the original Violette |
+| `accord ~/Pictures/photo.jpg` | make a theme from any image and apply it |
+| `accord prepare <image>` | generate the theme without applying it |
+| `accord apply <image>` | apply, generating only if the theme does not exist yet |
+| `accord fetch` | download missing official wallpapers and build the menu previews |
+
+An ambiance changes the windows, shell, folder and device icons, accent color, wallpaper, top bar, dock,
+lock screen, terminal palette, fastfetch and bonsai. cava follows if `~/.config/cava/config` has
+`gradient_color_1` to `gradient_color_4` lines. btop follows if you have a theme in
+`~/.config/btop/themes/violette.theme` (not included). libadwaita applications that are already open take the
+new colors at their next launch.
+
+## Theme generator
+
+`accord.py`, installed as `accord`, builds a theme from `theme/Violette`: it replaces the purple with the
+dominant hue of the image and keeps warning and error colors. The result goes to `~/.themes/Accord-<image>`
+and `~/.local/share/icons/Accord-<image>`.
+
+**Add your own:** copy an image into `wallpapers/` and run `accord fetch`. It appears under "My wallpapers"
+in the Super+W menu.
+
+**Tune it:** add an entry to `wallpapers/catalogue.json`. The keys are in French:
+
+| Key | Meaning |
+|---|---|
+| `famille` | group in the menu |
+| `nom` | displayed name |
+| `teinte` | hue, 0 to 360 (needs `force` too) |
+| `force` | color strength, `0` is grey, `1` is normal |
+| `mode` | `sombre` (dark, default), `noir` (black) or `clair` (light) |
+| `surface` | how much the window backgrounds are tinted |
+| `eclat` | accent brightness |
+| `source` | `ubuntu-package:path` to download the image from |
+
+A theme is generated once. After changing its entry, run `accord prepare <image>` again, then `accord <image>`.
+Check readability with `python3 test_accord.py`.
+
+The official wallpapers are not stored in this repository: `accord fetch` downloads them from the Ubuntu
+packages named in `source` (some are in `universe`). Each author keeps their rights, see the `copyright` file
+of the package.
+
+## Everyday use
+
+| Feature | How |
+|---|---|
+| Choose an ambiance | Super+W |
+| Reorder the dock | drag any icon, on either side of the separator, Trash included |
+| See an app's true icon colors | hover it in the dock |
+| Open Resources | click the CPU and RAM text in the top bar |
+| Open Solaar | click the device batteries (Logitech devices only) |
+| Record the screen | red dot or recorder icon in the top bar: start, pause, stop, videos folder, settings |
+| Bonsai | `~/.local/libexec/bonsai`, `q` quits |
+| A chosen tree | `~/.local/libexec/bonsai maple` (`wisteria`, `cherry`, `maple`, `pyracantha`, `pine`, `cedar`, `juniper`) |
+| A still bonsai | `~/.local/libexec/bonsai --image` |
+
+Window animations, the themed lock screen, Alt-Tab, the prompt and fastfetch need no action.
 
 ## Repository layout
 
@@ -82,11 +163,14 @@ The files in `settings` are only read by `install.sh`.
 | Tooltip color of an application | `CHOSEN_COLORS` in `extensions/violette@trmesz.github.io/tooltips.js` |
 | A new tooltip color on every hover | write `alternance` in `config/bulles-couleur` |
 | Size of the names shown when hovering the dock | `font-size` in the `.dash-label` rule of `theme/Violette/gnome-shell/gnome-shell.css` |
+| Animation speed | the constants at the top of `extensions/violette@trmesz.github.io/animations.js` |
+| Lock screen blur and brightness | `FLOU` and `LUMINOSITE` in `extensions/violette@trmesz.github.io/lockScreen.js` |
 | Wallpaper | replace `wallpapers/wallpaper.jpg` |
 
 ## Save your changes
 
-`./backup.sh` saves the current settings in the repository and pushes it to GitHub.
+`./backup.sh` saves the current settings, commits and pushes them to your remote. Point it to your own
+fork first, and remember that a public fork publishes those settings.
 The `dock-split-pins` extension has its own repository: commit its changes from its folder.
 
 ## Sizes look wrong on your screen?
