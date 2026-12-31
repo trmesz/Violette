@@ -31,7 +31,7 @@ for e in "$REPO"/extensions/*/; do
   n="$(basename "$e")"; link "extensions/$n" ".local/share/gnome-shell/extensions/$n"
 done
 for t in Tela-circle-purple Tela-circle-purple-dark; do link "icons/$t" ".local/share/icons/$t"; done
-link icons/custom/resources-violet.svg .local/share/icons/perso/resources-violet.svg
+link icons/custom/resources-violet.svg .local/share/icons/hicolor/scalable/apps/resources-violet.svg
 for f in "$REPO"/applications/*.desktop; do
   n="$(basename "$f")"; link "applications/$n" ".local/share/applications/$n"
 done
