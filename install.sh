@@ -37,6 +37,7 @@ for f in "$REPO"/applications/*.desktop; do
 done
 link terminal/fastfetch           .config/fastfetch
 link terminal/violette.palette    .local/share/org.gnome.Ptyxis/palettes/violette.palette
+link terminal/inputrc             .inputrc
 link fonts/JetBrainsMonoNerd      .local/share/fonts/JetBrainsMonoNerd
 link config/fonts.conf            .config/fontconfig/fonts.conf
 link config/bulles-couleur        .config/bulles-couleur

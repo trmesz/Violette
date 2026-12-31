@@ -15,9 +15,12 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 - An ASCII bonsai whose species follows the ambiance.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
 - Tooltips in the color of each application.
+- A top bar split in three islands, matching the dock and menus.
+- The blurred wallpaper behind the overview.
 - A purple Alt-Tab switcher.
 - Performance, network, volume and device batteries as text in the top bar, and a GPU Screen Recorder button.
-- A purple terminal prompt, color palette and fastfetch summary.
+- A purple terminal prompt with command duration, background jobs and Python environment, a color palette,
+  a fastfetch summary with usage bars, and more comfortable completion.
 - JetBrainsMono Nerd Font and a wallpaper.
 
 ## Requirements
@@ -150,7 +153,7 @@ Window animations, the themed lock screen, Alt-Tab, the prompt and fastfetch nee
 | `extensions` | GNOME Shell extensions |
 | `icons` | Tela circle purple and a custom Resources icon |
 | `applications` | launchers that use these icons |
-| `terminal` | prompt, fastfetch, color palette |
+| `terminal` | prompt, fastfetch, color palette, readline settings |
 | `fonts` | JetBrainsMono Nerd Font |
 | `wallpapers` | wallpapers and the ambiance catalogue |
 | `accord.py` | matches the desktop colors to a wallpaper |

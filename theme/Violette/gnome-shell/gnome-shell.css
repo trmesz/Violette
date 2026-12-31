@@ -5238,20 +5238,30 @@ StWidget.focused .app-grid-running-dot {
 
 /* !important : le style d'Ubuntu force la barre en #131313 */
 #panelBox #panel {
-  background-color: rgba(74, 53, 77, 0.4) !important;
+  background-color: transparent !important;
   box-shadow: none;
 }
-#panelBox #panel.unlock-screen,
-#panelBox #panel.login-screen,
-#panelBox #panel:overview {
-  background-color: transparent !important;
+#panelBox #panel #panelLeft,
+#panelBox #panel #panelCenter,
+#panelBox #panel #panelRight {
+  background-color: rgba(46, 32, 48, 0.9);
+  border-radius: 999px;
+  padding: 0 2px;
+}
+#panelBox #panel.unlock-screen #panelLeft,
+#panelBox #panel.unlock-screen #panelCenter,
+#panelBox #panel.unlock-screen #panelRight,
+#panelBox #panel.login-screen #panelLeft,
+#panelBox #panel.login-screen #panelCenter,
+#panelBox #panel.login-screen #panelRight {
+  background-color: transparent;
 }
 #panelBox #panel StLabel {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 #dashtodockContainer.bottom #dash .dash-background,
 #dashtodockContainer.bottom.shrink #dash .dash-background {
-  background-color: rgba(74, 53, 77, 0.4) !important;
+  background-color: rgba(46, 32, 48, 0.85) !important;
   border: none !important;
   box-shadow: none !important;
 }

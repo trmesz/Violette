@@ -18,6 +18,21 @@
     "separator": "  ",
     "key": {
       "width": 14
+    },
+    "percent": {
+      "type": [
+        "num",
+        "num-color",
+        "bar"
+      ]
+    },
+    "bar": {
+      "char": {
+        "elapsed": "━",
+        "total": "─"
+      },
+      "border": null,
+      "width": 12
     }
   },
   "modules": [
@@ -35,11 +50,13 @@
     },
     {
       "type": "os",
+      "format": "{pretty-name}",
       "key": "  OS",
       "keyColor": "95"
     },
     {
       "type": "kernel",
+      "format": "{release}",
       "key": "  Kernel",
       "keyColor": "95"
     },
@@ -93,12 +110,14 @@
     },
     {
       "type": "gpu",
+      "format": "{vendor} {name}",
       "key": "  GPU",
       "keyColor": "93",
       "hideType": "integrated"
     },
     {
       "type": "memory",
+      "format": "{percentage-bar}  {used} / {total}  ({percentage})",
       "key": "  RAM",
       "keyColor": "93"
     },
@@ -113,6 +132,7 @@
     },
     {
       "type": "disk",
+      "format": "{size-percentage-bar}  {size-used} / {size-total}  ({size-percentage})",
       "key": "  Disk",
       "keyColor": "32",
       "folders": "/"

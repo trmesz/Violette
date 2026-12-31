@@ -75,6 +75,7 @@ export default class PanelInfo extends Extension {
         this._cancellable = new Gio.Cancellable();
         this._previousCpu = null;
         this._gpu = '';
+        this._gpuProcess = null;
         this._sensor = findCpuSensor();
         this._monitor = Gio.File.new_for_path(PALETTE_FILE).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._monitor.connect('changed', () => this._repaint());
@@ -168,21 +169,33 @@ export default class PanelInfo extends Extension {
             ? ` ${Math.round(Number(readFile(this._sensor)) / 1000)}°` : '';
 
         this._perf.text = `CPU ${Math.round(cpu)}%${temperature}  RAM ${Math.round(ram)}%${this._gpu}`;
-        this._measureGpu();
+        if (!this._gpuProcess)
+            this._followGpu();
     }
 
-    _measureGpu() {
+    _followGpu() {
         if (!GLib.find_program_in_path('nvidia-smi'))
             return;
-        const process = Gio.Subprocess.new(
-            ['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits'],
+        this._gpuProcess = Gio.Subprocess.new(
+            ['nvidia-smi', '--query-gpu=utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits',
+                `--loop=${INTERVAL}`],
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
-        process.communicate_utf8_async(null, this._cancellable, (p, result) => {
+        this._readGpu(new Gio.DataInputStream({base_stream: this._gpuProcess.get_stdout_pipe()}));
+    }
+
+    _readGpu(stream) {
+        stream.read_line_async(GLib.PRIORITY_DEFAULT, this._cancellable, (_stream, result) => {
             try {
-                const [, stdout] = p.communicate_utf8_finish(result);
-                const [usage, temperature] = stdout.split('\n')[0].split(',').map(v => v.trim());
-                if (p.get_successful())
+                const [line] = stream.read_line_finish_utf8(result);
+                if (line === null) {
+                    this._gpu = '';
+                    this._gpuProcess = null;
+                    return;
+                }
+                const [usage, temperature] = line.split(',').map(v => v.trim());
+                if (temperature !== undefined)
                     this._gpu = `  GPU ${usage}% ${temperature}°`;
+                this._readGpu(stream);
             } catch (e) {
                 if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                     console.warn(`Panel info (GPU): ${e.message}`);
@@ -297,6 +310,8 @@ export default class PanelInfo extends Extension {
 
     disable() {
         this._cancellable.cancel();
+        this._gpuProcess?.force_exit();
+        this._gpuProcess = null;
         this._monitor.cancel();
         this._monitor = null;
         this._gsr?.destroy();

@@ -11,11 +11,12 @@ import {Ambiances} from './ambiances.js';
 import {Animations} from './animations.js';
 import {IconSizing} from './iconSizing.js';
 import {Menus} from './menus.js';
+import {OverviewBackground} from './overviewBackground.js';
 import {PurpleIcons} from './purpleIcons.js';
 import {Tooltips} from './tooltips.js';
 import {Verrou} from './lockScreen.js';
 
-const EFFECTS_IN_APPLY_ORDER = [Animations, Menus, Ambiances, AltTab, IconSizing, PurpleIcons, Tooltips];
+const EFFECTS_IN_APPLY_ORDER = [Animations, Menus, OverviewBackground, Ambiances, AltTab, IconSizing, PurpleIcons, Tooltips];
 
 export default class Violette extends Extension {
     enable() {
@@ -67,20 +68,21 @@ export default class Violette extends Extension {
     }
 
     _scanDock() {
-        const visit = (actor, insideDock, button) => {
-            const dock = insideDock || actor.name === 'dashtodockContainer';
+        const visit = (actor, button) => {
             if (actor instanceof St.Button)
                 button = actor;
-            if (dock && actor instanceof St.Widget && actor.has_style_class_name('overview-icon')) {
+            if (actor instanceof St.Widget && actor.has_style_class_name('overview-icon')) {
                 this._forEachEffect(effect => effect.icon?.(actor, button));
                 return;
             }
-            actor.get_children().forEach(child => visit(child, dock, button));
-            if (dock && actor.label instanceof St.Label &&
-                actor.label.has_style_class_name('dash-label'))
+            actor.get_children().forEach(child => visit(child, button));
+            if (actor.label instanceof St.Label && actor.label.has_style_class_name('dash-label'))
                 this._forEachEffect(effect => effect.tooltip?.(actor));
         };
-        visit(Main.layoutManager.uiGroup, false, null);
+        for (const actor of Main.layoutManager.uiGroup.get_children()) {
+            if (actor.name === 'dashtodockContainer')
+                visit(actor, null);
+        }
     }
 
     _forEachEffect(action) {
