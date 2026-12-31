@@ -5257,7 +5257,7 @@ StWidget.focused .app-grid-running-dot {
 }
 .switcher-popup .switcher-list {
   background-color: rgba(74, 53, 77, 0.82) !important;
-  border: 1px solid rgba(214, 158, 230, 0.35);
+  border: none;
   border-radius: 22px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   padding: 14px;
@@ -5311,7 +5311,7 @@ stage {
 .workspace-switcher-container,
 .candidate-popup-content {
   background-color: rgba(74, 53, 77, 0.94) !important;
-  border: 1px solid rgba(214, 158, 230, 0.35);
+  border: none;
 }
 .notification-banner:hover,
 .notification-banner:focus,
