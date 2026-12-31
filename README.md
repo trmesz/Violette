@@ -1,7 +1,7 @@
 # Violette
 
-**Violette is a set of themes for the GNOME desktop**: the original purple theme, **and a generator that
-recolors it from a wallpaper.** It restyles windows, the shell, the dock,
+**Violette is a set of themes for the GNOME desktop**: the original purple theme, 14 color variations **and a generator that
+recolors it from another wallpaper.** It restyles windows, the shell, the dock,
 Alt-Tab, icons, the terminal and the fonts, and comes with its own GNOME Shell extensions.
 
 Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not been tested.
