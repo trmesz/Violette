@@ -18,6 +18,7 @@ DUREE_AU_SOL = 60
 DENSITE_CHUTES = 2.0
 EMPILEMENT = 0.35
 GLISSADE_AU_SOL = 0.012
+BALAYAGE = 0.02
 FREMISSEMENT = 0.3
 
 ECORCE = (94, 94, 95, 130)
@@ -327,13 +328,16 @@ class Scene:
         encore = []
         for x, y, vitesse, angle, c, teinte in self.en_vol:
             angle += 0.22 + 0.2 * self.force
-            x += math.sin(angle) * 0.4 + self.vent * (0.6 + 2 * vitesse)
-            y += vitesse * (1 + 0.5 * math.cos(angle * 2)) * (1 - 0.6 * self.force)
+            if vitesse:
+                x += math.sin(angle) * 0.4 + self.vent * (0.6 + 2 * vitesse)
+                y += vitesse * (1 + 0.5 * math.cos(angle * 2)) * (1 - 0.6 * self.force)
+            else:
+                x += self.vent * 0.8 + self.sens * 0.2
             colonne = round(x)
             if not 0 <= colonne < self.l:
                 continue
             appui = self._appui(colonne)
-            if y >= appui:
+            if vitesse and y >= appui:
                 self._deposer(colonne, appui, c, teinte)
             else:
                 encore.append([x, y, vitesse, angle, c, teinte])
@@ -355,8 +359,12 @@ class Scene:
         for (x, y), (c, teinte, vie) in sorted(self.au_sol.items(), key=lambda petale: -petale[0][1]):
             if vie <= 1:
                 continue
-            if y == self.terre - 1 and (x, self.terre) not in restes:
-                y = self.terre
+            if y == self.terre - 1:
+                if (x, self.terre) not in restes:
+                    y = self.terre
+                elif self.r.random() < BALAYAGE * self.force:
+                    self.en_vol.append([float(x), y - 1.0, 0.0, 0.0, c, teinte])
+                    continue
             if self.r.random() < GLISSADE_AU_SOL * self.force:
                 voisine = x + self.sens, self._appui(x + self.sens)
                 if 0 <= voisine[0] < self.l and voisine not in restes and voisine not in self.au_sol:

@@ -72,7 +72,7 @@ for nom in bonsai.ESPECES:
             assert 0 <= x < largeur and 0 <= y < hauteur and 0 <= teinte < 256
 scene = bonsai.Scene(110, 40, 'cherry', random.Random(2))
 scene.adulte()
-glissades = fremissements = 0
+glissades = fremissements = balayages = 0
 for _ in range(3000):
     avant = set(scene.au_sol)
     scene.avancer()
@@ -80,8 +80,9 @@ for _ in range(3000):
                                         for x, y in avant)
     fremissements += scene._feuillage().keys() != scene.visibles_feuilles.keys()
     assert len(scene._feuillage()) == len(scene.visibles_feuilles)
+    balayages += any(not vitesse for _, _, vitesse, *_ in scene.en_vol)
     assert all(y in (scene.terre - 1, scene.terre, scene.table) for _, y in scene.au_sol)
-assert glissades and fremissements and len(scene.au_sol) > scene.pot_l
+assert glissades and fremissements and balayages and len(scene.au_sol) > scene.pot_l
 print('ok bonsai')
 
 

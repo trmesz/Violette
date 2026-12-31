@@ -13,7 +13,8 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 - 14 ambiances: one wallpaper each, recoloring the whole desktop to match. The wallpapers come from the official
   Ubuntu, Ubuntu Studio, Xubuntu and KDE Plasma collections ([authors and sources](#wallpapers)).
 - Smooth window, menu and theme change animations, and a themed lock screen.
-- An ASCII bonsai whose species follows the ambiance.
+- An ASCII bonsai whose species follows the ambiance. Gusts of wind sweep away the fallen leaves
+  that pile up on the soil.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
 - Tooltips in the color of each application.
 - A top bar split in three islands, matching the dock and menus.
