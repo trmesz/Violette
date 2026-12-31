@@ -114,7 +114,7 @@ in the Super+W menu.
 | `eclat` | accent brightness |
 | `source` | `ubuntu-package:path` to download the image from |
 
-A theme is generated once. After changing its entry, run `accord prepare <image>` again, then `accord <image>`.
+After changing an entry, pick the ambiance again: the theme is rebuilt each time.
 Check readability with `python3 test_accord.py`.
 
 The official wallpapers are not stored in this repository: `accord fetch` downloads them from the Ubuntu
