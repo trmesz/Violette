@@ -11,7 +11,7 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 - A GTK and GNOME Shell theme, based on Orchis.
 - Purple Tela circle icons.
 - 14 ambiances: one wallpaper each, recoloring the whole desktop to match.
-- Smooth window animations and a themed lock screen.
+- Smooth window, menu and theme change animations, and a themed lock screen.
 - An ASCII bonsai whose species follows the ambiance.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
 - Tooltips in the color of each application.
@@ -204,7 +204,7 @@ unmodified third-party work, which keeps its own license:
 | `theme/Violette`, based on [Orchis](https://github.com/vinceliuice/Orchis-theme) | vinceliuice | GPL-3.0 | modified in December 2026: purple colors, transparency, dock, Alt-Tab, tooltips, fonts |
 | `icons/Tela-circle-purple*`, from [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) | vinceliuice | GPL-3.0 | purple variant |
 | `icons/custom/resources-violet.svg`, from [Resources](https://github.com/nokyan/resources) | nokyan | GPL-3.0 | recolored in purple |
-| [User Themes extension](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | GNOME contributors | GPL-2.0-or-later | none |
+| [User Themes extension](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | GNOME contributors | GPL-2.0-or-later | modified in December 2026: the settings signal is disconnected on disable |
 | [dock-split-pins](https://github.com/trmesz/dock-split-pins) | trmesz | GPL-2.0 | separate repository |
 | JetBrainsMono Nerd Font | JetBrains, [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) | [OFL-1.1](fonts/JetBrainsMonoNerd/OFL.txt) | patched by Nerd Fonts |
 | Wallpaper "Ask a friend", from the Ubuntu 26.04 wallpapers | osselo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | none |

@@ -5,11 +5,11 @@ import Meta from 'gi://Meta';
 import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const COURBE = Clutter.AnimationMode.EASE_OUT_QUINT;
+export const COURBE = Clutter.AnimationMode.EASE_OUT_QUINT;
 const DUREE_GLISSE = 400;
-const DUREE_OUVERTURE = 350;
-const DUREE_FERMETURE = 200;
-const ECHELLE_POPIN = 0.85;
+export const DUREE_OUVERTURE = 350;
+export const DUREE_FERMETURE = 200;
+export const ECHELLE_POPIN = 0.85;
 const ECART_MINIMAL = 10;
 const TYPES = [Meta.WindowType.NORMAL, Meta.WindowType.DIALOG, Meta.WindowType.MODAL_DIALOG];
 

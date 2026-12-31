@@ -10,11 +10,12 @@ import {AltTab} from './altTab.js';
 import {Ambiances} from './ambiances.js';
 import {Animations} from './animations.js';
 import {IconSizing} from './iconSizing.js';
+import {Menus} from './menus.js';
 import {PurpleIcons} from './purpleIcons.js';
 import {Tooltips} from './tooltips.js';
 import {Verrou} from './lockScreen.js';
 
-const EFFECTS_IN_APPLY_ORDER = [Animations, Ambiances, AltTab, IconSizing, PurpleIcons, Tooltips];
+const EFFECTS_IN_APPLY_ORDER = [Animations, Menus, Ambiances, AltTab, IconSizing, PurpleIcons, Tooltips];
 
 export default class Violette extends Extension {
     enable() {

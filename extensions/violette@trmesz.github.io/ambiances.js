@@ -15,6 +15,11 @@ const RACCOURCI = 'choose-ambiance';
 const POLICE = 'font-family: "JetBrainsMono Nerd Font"; font-weight: bold;';
 const LARGEUR_LISTE = 320;
 const LARGEUR_APERCU = 960;
+const DUREE_APERCU = 200;
+const DUREE_FONDU = 400;
+const PAS_ATTENTE = 40;
+const PAS_CALMES = 3;
+const ATTENTE_MAXIMALE = 2500;
 const TEINTES_FAMILLES = {
     Black: '#000000',
     Pink: '#f48fb1',
@@ -91,8 +96,48 @@ function fonds() {
 
 async function choisir(image) {
     await lancer('prepare', image);
-    Main.layoutManager.screenTransition.run();
-    await lancer('apply', image);
+    const capture = figerEcran();
+    try {
+        await lancer('apply', image);
+        await bureauCalme();
+    } finally {
+        capture.ease({
+            opacity: 0,
+            duration: DUREE_FONDU,
+            mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+            onStopped: () => capture.hide(),
+        });
+    }
+}
+
+function figerEcran() {
+    const capture = Main.layoutManager.screenTransition;
+    capture.ease = () => {};
+    try {
+        capture.run();
+    } finally {
+        delete capture.ease;
+    }
+    return capture;
+}
+
+function bureauCalme() {
+    return new Promise(resolve => {
+        const debut = GLib.get_monotonic_time();
+        let precedent = debut;
+        let calmes = 0;
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, PAS_ATTENTE, () => {
+            const instant = GLib.get_monotonic_time();
+            const bloque = instant - precedent > PAS_ATTENTE * 1500;
+            const fondEnCharge = Main.layoutManager._bgManagers.some(fond => fond._newBackgroundActor);
+            calmes = bloque || fondEnCharge ? 0 : calmes + 1;
+            precedent = instant;
+            if (calmes < PAS_CALMES && instant - debut < ATTENTE_MAXIMALE * 1000)
+                return GLib.SOURCE_CONTINUE;
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        });
+    });
 }
 
 export class Ambiances {
@@ -126,11 +171,24 @@ export class Ambiances {
             hscrollbar_policy: St.PolicyType.NEVER,
             style: `width: ${LARGEUR_LISTE}px; height: ${hauteur}px;`,
         });
-        const apercu = new St.Bin({style: `width: ${largeur}px; height: ${hauteur}px;`});
+        const apercu = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            style: `width: ${largeur}px; height: ${hauteur}px;`,
+        });
         const montrer = image => {
-            apercu.child?.destroy();
-            apercu.child = St.TextureCache.get_default().load_file_async(
+            const texture = St.TextureCache.get_default().load_file_async(
                 Gio.File.new_for_path(image), largeur, hauteur, scaleFactor, 1);
+            const cadre = new St.Bin({child: texture, opacity: 0});
+            texture.connect('notify::content', () => cadre.ease({
+                opacity: 255,
+                duration: DUREE_APERCU,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => {
+                    while (apercu.first_child !== cadre)
+                        apercu.first_child.destroy();
+                },
+            }));
+            apercu.add_child(cadre);
         };
         const groupes = new Map();
         let courante = null;

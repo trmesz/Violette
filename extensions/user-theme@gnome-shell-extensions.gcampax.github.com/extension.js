@@ -24,7 +24,7 @@ export default class ThemeManager extends Extension {
     }
 
     disable() {
-        this._settings?.disconnectObject();
+        this._settings?.disconnectObject(this);
         this._settings = null;
 
         Main.setThemeStylesheet(null);
