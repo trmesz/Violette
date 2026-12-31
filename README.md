@@ -10,7 +10,8 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 
 - A GTK and GNOME Shell theme, based on Orchis.
 - Purple Tela circle icons.
-- 14 ambiances: one wallpaper each, recoloring the whole desktop to match.
+- 14 ambiances: one wallpaper each, recoloring the whole desktop to match. The wallpapers come from the official
+  Ubuntu, Ubuntu Studio, Xubuntu and KDE Plasma collections ([authors and sources](#wallpapers)).
 - Smooth window, menu and theme change animations, and a themed lock screen.
 - An ASCII bonsai whose species follows the ambiance.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
@@ -126,8 +127,7 @@ After changing an entry, pick the ambiance again: the theme is rebuilt each time
 Check readability with `python3 test_accord.py`.
 
 The official wallpapers are not stored in this repository: `accord fetch` downloads them from the Ubuntu
-packages named in `source` (some are in `universe`). Each author keeps their rights, see the `copyright` file
-of the package.
+packages named in `source` (some are in `universe`). Authors and licenses are listed [below](#wallpapers).
 
 ## Everyday use
 
@@ -210,9 +210,36 @@ unmodified third-party work, which keeps its own license:
 | [User Themes extension](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | GNOME contributors | GPL-2.0-or-later | modified in December 2026: the settings signal is disconnected on disable |
 | [dock-split-pins](https://github.com/trmesz/dock-split-pins) | trmesz | GPL-2.0 | separate repository |
 | JetBrainsMono Nerd Font | JetBrains, [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) | [OFL-1.1](fonts/JetBrainsMonoNerd/OFL.txt) | patched by Nerd Fonts |
-| Wallpaper "Ask a friend", from the Ubuntu 26.04 wallpapers | osselo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | none |
 
 Ubuntu and other product names and logos are trademarks of their owners.
 This project is not affiliated with or endorsed by them.
 
 Not included: the login screen and the boot screen.
+
+### Wallpapers
+
+I did not make any of these wallpapers. They are official wallpapers of Ubuntu, Ubuntu Studio, Xubuntu and KDE
+Plasma, used unmodified. Only the ambiance names are mine. Each author keeps their rights.
+
+| Ambiance | Original wallpaper | Author | From | License |
+|---|---|---|---|---|
+| Onyx | Snowy Ubuntu (dark) | Vladimir Moskalenko | Ubuntu 26.04 | CC BY-SA 4.0 |
+| Prisme | Rainbow lightbulb | Daniel Micallef | Ubuntu 24.04 | CC BY-SA 4.0 |
+| Numbat | Little numbat boy | azskalt | Ubuntu 24.04 | CC BY-SA 4.0 |
+| Écarlate | Scarlet Tree (light) | axo1otl | KDE Plasma | CC BY-SA 4.0 |
+| Miel | Honeywave | Ken Vermette | KDE Plasma | CC BY-SA 4.0 |
+| Crépuscule | Brauneck Sunrise | Uday Nakade | Ubuntu Studio 24.04 | CC BY-SA 4.0 |
+| Ratons | Twin brothers | rubenslp | Ubuntu 26.04 | CC BY-SA 4.0 |
+| Forêt | Journey home | Juliette Taka | Xubuntu 22.04 | CC BY 4.0 |
+| Aurore | Northan lights | Hajime Mizuno | Ubuntu 24.04 | CC BY-SA 4.0 |
+| Brume | Darkest Hour | Risto Saukonpää | KDE Plasma | LGPL-3.0 |
+| Lavande | summer 1am | Risto Saukonpää | KDE Plasma | LGPL-3.0 |
+| Violette | Ask a friend | osselo | Ubuntu 26.04 | CC BY-SA 4.0 |
+| Comète | Scarlet Tree (dark) | axo1otl | KDE Plasma | CC BY-SA 4.0 |
+| Graphite | Grey | Sigi Sagi | KDE Plasma | LGPL-3.0 |
+
+Sources: [Ubuntu](https://launchpad.net/ubuntu-wallpapers), [Ubuntu Studio](https://launchpad.net/ubuntustudio-look),
+[Xubuntu](https://github.com/Xubuntu/xubuntu-community-artwork) and
+[KDE Plasma](https://invent.kde.org/plasma/plasma-workspace-wallpapers). Licenses:
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html).
