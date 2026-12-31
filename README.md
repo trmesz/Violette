@@ -69,8 +69,23 @@ The files in `settings` are only read by `install.sh`.
 `./backup.sh` saves the current settings in the repository and pushes it to GitHub.
 The `dock-split-pins` extension has its own repository: commit its changes from its folder.
 
-## Credits
+## License and credits
 
-Orchis and Tela circle are the work of vinceliuice, licensed under GPL-3.0.
+My own code is released under the [GNU GPL v3.0](LICENSE). This project includes modified or
+unmodified third-party work, which keeps its own license:
+
+| Component | Author | License | Changes |
+|---|---|---|---|
+| `theme/Violette`, based on [Orchis](https://github.com/vinceliuice/Orchis-theme) | vinceliuice | GPL-3.0 | modified in December 2026: purple colors, transparency, dock, Alt-Tab, tooltips, fonts |
+| `icons/Tela-circle-purple*`, from [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) | vinceliuice | GPL-3.0 | purple variant |
+| `icons/custom/resources-violet.svg`, from [Resources](https://github.com/nokyan/resources) | nokyan | GPL-3.0 | recolored in purple |
+| [User Themes extension](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | GNOME contributors | GPL-2.0-or-later | none |
+| [Show Desktop Button extension](https://github.com/amivaleo/Show-Desktop-Button) | amivaleo | MIT | none |
+| [dock-split-pins](https://github.com/trmesz/dock-split-pins) | trmesz | GPL-2.0 | separate repository |
+| JetBrainsMono Nerd Font | JetBrains, [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) | [OFL-1.1](fonts/JetBrainsMonoNerd/OFL.txt) | patched by Nerd Fonts |
+| Wallpaper "Ask a friend", from the Ubuntu 26.04 wallpapers | osselo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | none |
+
+Ubuntu and other product names and logos are trademarks of their owners.
+This project is not affiliated with or endorsed by them.
 
 Not included: the login screen and the boot screen.
