@@ -31,12 +31,7 @@ for e in "$REPO"/extensions/*/; do
   n="$(basename "$e")"; link "extensions/$n" ".local/share/gnome-shell/extensions/$n"
 done
 for t in Tela-circle-purple Tela-circle-purple-dark; do link "icons/$t" ".local/share/icons/$t"; done
-link icons/custom/cs2-official.png     .local/share/icons/cs2-official.png
-link icons/custom/obsidian-prism.svg   .local/share/icons/obsidian-prism.svg
 link icons/custom/resources-violet.svg .local/share/icons/perso/resources-violet.svg
-while IFS= read -r f; do
-  link "icons/$f" ".local/share/icons/$f"
-done < <(cd "$REPO/icons" && find hicolor -type f)
 for f in "$REPO"/applications/*.desktop; do
   n="$(basename "$f")"; link "applications/$n" ".local/share/applications/$n"
 done

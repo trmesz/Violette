@@ -8,7 +8,7 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 ## What you get
 
 - A GTK and GNOME Shell theme, based on Orchis.
-- Purple Tela circle icons and custom application icons.
+- Purple Tela circle icons.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
 - Tooltips in the color of each application.
 - A purple Alt-Tab switcher.
@@ -43,7 +43,7 @@ Anything it replaces is kept in `~/.violette-theme-backup`.
 |---|---|
 | `theme/Violette` | the theme (windows and desktop) |
 | `extensions` | GNOME Shell extensions |
-| `icons` | Tela circle purple and custom application icons |
+| `icons` | Tela circle purple and a custom Resources icon |
 | `applications` | launchers that use these icons |
 | `terminal` | prompt, fastfetch, color palette |
 | `fonts` | JetBrainsMono Nerd Font |
