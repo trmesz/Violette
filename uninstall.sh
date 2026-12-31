@@ -16,7 +16,23 @@ done < "$BACKUP/links.txt"
 [ -e "$BACKUP/bashrc" ] && cp "$BACKUP/bashrc" "$DEST/.bashrc"
 if [ -d "$BACKUP/old-themes" ]; then mv "$BACKUP/old-themes"/* "$DEST/.themes/"; fi
 
+reset_keys() {
+  local folder="$1" line
+  while IFS= read -r line; do
+    case "$line" in
+      '[/]') folder="$1" ;;
+      '['*']') folder="$1${line:1:-1}/" ;;
+      *=*) dconf reset "$folder${line%%=*}" ;;
+    esac
+  done < "$REPO/settings/$2"
+}
+
 if [ "$DEST" = "$HOME" ] && [ -e "$BACKUP/gnome.ini" ]; then
+  reset_keys /org/gnome/desktop/interface/ interface.ini
+  reset_keys /org/gnome/desktop/background/ background.ini
+  reset_keys /org/gnome/shell/extensions/ extensions.ini
+  reset_keys /org/gnome/Ptyxis/ ptyxis.ini
+  reset_keys /org/gnome/shell/ shell.ini
   dconf load /org/gnome/ < "$BACKUP/gnome.ini"
 fi
 mv "$BACKUP" "$BACKUP-undone-$(date +%Y%m%d-%H%M%S)"

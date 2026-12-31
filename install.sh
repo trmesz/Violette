@@ -61,7 +61,7 @@ if [ "$DEST" != "$HOME" ]; then
 fi
 
 fc-cache -f >/dev/null
-"$REPO/accord.py" fetch || echo "Official wallpapers not downloaded: run accord fetch again."
+"$REPO/accord.py" fetch || echo "Some official wallpapers are missing: run accord fetch again."
 if flatpak info app.zen_browser.zen >/dev/null 2>&1; then
   flatpak override --user --filesystem="$REPO/fonts:ro" app.zen_browser.zen
 fi
@@ -70,7 +70,7 @@ dconf load /org/gnome/desktop/interface/  < "$REPO/settings/interface.ini"
 sed "s#@PACK@#$REPO#" "$REPO/settings/background.ini" | dconf load /org/gnome/desktop/background/
 dconf load /org/gnome/shell/extensions/   < "$REPO/settings/extensions.ini"
 dconf load /org/gnome/Ptyxis/             < "$REPO/settings/ptyxis.ini"
-dconf load /org/gnome/shell/              < "$REPO/settings/shell.ini"
+grep -v '^favorite-apps=' "$REPO/settings/shell.ini" | dconf load /org/gnome/shell/
 wallpaper="$(sed -n "s#^picture-uri-dark='file://@PACK@/wallpapers/\(.*\)'#\1#p" "$REPO/settings/background.ini")"
 [ -z "$wallpaper" ] || "$REPO/accord.py" "$wallpaper"
 echo "Installed. Log out, then log back in."

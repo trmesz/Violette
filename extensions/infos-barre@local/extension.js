@@ -12,7 +12,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
-import {BoutonGsr} from './gsrButton.js';
+import {BoutonGsr, gsrInstalle} from './gsrButton.js';
 
 const COLORS = {perf: '#89b4fa', network: '#a6e3a1', sound: '#fab387', battery: '#cba6f7'};
 const INTERVAL = 3;
@@ -94,7 +94,7 @@ export default class PanelInfo extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._button, 0, 'right');
         this._reposition();
         Main.panel._rightBox.connectObject('child-added', () => this._reposition(), this);
-        this._gsr = new BoutonGsr(`${this.uuid}-gsr`);
+        this._gsr = gsrInstalle() ? new BoutonGsr(`${this.uuid}-gsr`) : null;
         this._measure();
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVAL, () => {
             this._measure();

@@ -19,7 +19,8 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 - A top bar split in three islands, matching the dock and menus.
 - The blurred wallpaper behind the overview.
 - A purple Alt-Tab switcher.
-- Performance, network, volume and device batteries as text in the top bar, and a GPU Screen Recorder button.
+- Performance, network, volume and device batteries as text in the top bar, and a recording button if
+  GPU Screen Recorder is installed.
 - A purple terminal prompt with command duration, background jobs and Python environment, a color palette,
   a fastfetch summary with usage bars, and more comfortable completion.
 - JetBrainsMono Nerd Font and a wallpaper.
@@ -27,7 +28,8 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 ## Requirements
 
 - Ubuntu with GNOME Shell 50 and Ubuntu Dock.
-- `python3-gi` and `python3-pil` for the theme generator.
+- `git` to download this repository (`sudo apt install git`, not included in a new Ubuntu).
+- `python3-gi` and `python3-pil` for the theme generator, included in Ubuntu.
 - Optional terminal tools:
   - Ptyxis: the terminal that gets the font, transparency and color palette.
   - fastfetch: the system summary shown when a terminal opens.
@@ -35,6 +37,8 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
     (not included).
   - cava: audio visualizer, recolored by ambiances if `~/.config/cava/config` has `gradient_color_1` to
     `gradient_color_4` lines.
+- Optional: [GPU Screen Recorder](https://flathub.org/apps/com.dec05eba.gpu_screen_recorder) from Flathub, for the
+  recording button. After installing it, log out and back in.
 
 ## Install
 
@@ -50,13 +54,20 @@ Then log out and back in. Do not move the folder afterwards: the desktop links t
 
 `install.sh` applies the saved GNOME settings, including the list of enabled extensions and the wallpaper.
 Anything it replaces is kept in `~/.violette-theme-backup`.
-It also downloads the official wallpapers.
+
+Your pinned dock applications do not change. `settings/shell.ini` also contains mine, for reference only.
+
+It also downloads the official wallpapers: about 390 MB of Ubuntu packages, of which 35 MB of images are kept.
+If a package cannot be downloaded, the other wallpapers are still installed. Run `accord fetch` to try again.
 
 ## Uninstall
 
 ```bash
 ~/Violette/uninstall.sh
 ```
+
+Then log out and back in. The GNOME settings that Violette changed go back to their values from before the
+installation, or to the Ubuntu defaults.
 
 Generated `Accord-*` themes and icons stay in `~/.themes` and `~/.local/share/icons`: delete them by hand.
 
@@ -138,7 +149,7 @@ packages named in `source` (some are in `universe`). Authors and licenses are li
 | See an app's true icon colors | hover it in the dock |
 | Open Resources | click the CPU and RAM text in the top bar |
 | Open Solaar | click the device batteries (Logitech devices only) |
-| Record the screen | red dot or recorder icon in the top bar: start, pause, stop, videos folder, settings |
+| Record the screen (needs GPU Screen Recorder) | red dot or recorder icon in the top bar: start, pause, stop, videos folder, settings |
 | Bonsai | `~/.local/libexec/bonsai`, `q` quits |
 | A chosen tree | `~/.local/libexec/bonsai maple` (`wisteria`, `cherry`, `maple`, `pyracantha`, `pine`, `cedar`, `juniper`) |
 | A still bonsai | `~/.local/libexec/bonsai --image` |

@@ -1,5 +1,9 @@
 import random
+import subprocess
+import tempfile
 from importlib.machinery import SourceFileLoader
+from pathlib import Path
+from unittest.mock import patch
 
 import accord
 
@@ -79,3 +83,22 @@ for _ in range(3000):
     assert all(y in (scene.terre - 1, scene.terre, scene.table) for _, y in scene.au_sol)
 assert glissades and fremissements and len(scene.au_sol) > scene.pot_l
 print('ok bonsai')
+
+
+def fausse_commande(commande, **options):
+    if commande[-1] == 'casse':
+        raise subprocess.CalledProcessError(100, commande)
+    if commande[0] == 'apt-get':
+        (options['cwd'] / 'paquet.deb').touch()
+    else:
+        commande[-1].mkdir()
+        (commande[-1] / 'image.png').write_bytes(b'image')
+
+
+with tempfile.TemporaryDirectory() as dossier, \
+        patch.object(accord, 'FONDS', Path(dossier)), \
+        patch.object(accord, 'CATALOGUE', {'a.png': {'source': 'casse:image.png'}, 'b.png': {'source': 'sain:image.png'}}), \
+        patch.object(accord.subprocess, 'run', fausse_commande):
+    assert accord.recuperer() == ['a.png']
+    assert (Path(dossier) / 'b.png').read_bytes() == b'image'
+print('ok fetch')

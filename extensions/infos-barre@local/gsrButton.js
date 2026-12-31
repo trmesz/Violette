@@ -1,5 +1,6 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -9,6 +10,9 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 const APPLICATION = 'com.dec05eba.gpu_screen_recorder';
 const PROCESSUS = '^gpu-screen-recorder -w ';
 const INTERVALLE = 2;
+
+export const gsrInstalle = () =>
+    Shell.AppSystem.get_default().lookup_app(`${APPLICATION}.desktop`) !== null;
 
 const estGsr = fenetre => [
     fenetre.get_sandboxed_app_id(),

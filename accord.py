@@ -406,11 +406,17 @@ def recuperer():
         for paquet in sorted({paquet for paquet, _ in manquants.values()}):
             dossier = Path(depot) / paquet
             dossier.mkdir()
-            subprocess.run(['apt-get', 'download', paquet], cwd=dossier, check=True)
-            subprocess.run(['dpkg-deb', '-x', next(dossier.glob('*.deb')), dossier / 'racine'], check=True)
+            try:
+                subprocess.run(['apt-get', 'download', paquet], cwd=dossier, check=True)
+                subprocess.run(['dpkg-deb', '-x', next(dossier.glob('*.deb')), dossier / 'racine'], check=True)
+            except (subprocess.CalledProcessError, OSError) as erreur:
+                print(f'{paquet}: {erreur}', file=sys.stderr)
         for cible, (paquet, chemin) in manquants.items():
-            cible.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(Path(depot) / paquet / 'racine' / chemin, cible)
+            source = Path(depot) / paquet / 'racine' / chemin
+            if source.is_file():
+                cible.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(source, cible)
+    return [cible.name for cible in manquants if not cible.is_file()]
 
 
 def recadrer(image, sortie):
@@ -452,8 +458,10 @@ def trouver(argument):
 
 def main(arguments):
     if arguments == ['fetch']:
-        recuperer()
+        absents = recuperer()
         preparer_menu()
+        if absents:
+            sys.exit(f'Missing wallpapers: {", ".join(absents)}')
         return
     actions = {'prepare': [preparer], 'apply': [appliquer]}
     if len(arguments) == 1:
