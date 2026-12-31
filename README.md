@@ -24,8 +24,13 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 
 - Ubuntu with GNOME Shell 50 and Ubuntu Dock.
 - `python3-gi` and `python3-pil` for the theme generator.
-- Optional: [GPU Screen Recorder](https://flathub.org/apps/com.dec05eba.gpu_screen_recorder) (Flatpak) for the
-  recording button, Solaar for Logitech devices, Resources, Ptyxis, fastfetch, btop, cava.
+- Optional terminal tools:
+  - Ptyxis: the terminal that gets the font, transparency and color palette.
+  - fastfetch: the system summary shown when a terminal opens.
+  - btop: system monitor, recolored by ambiances if you have a theme in `~/.config/btop/themes/violette.theme`
+    (not included).
+  - cava: audio visualizer, recolored by ambiances if `~/.config/cava/config` has `gradient_color_1` to
+    `gradient_color_4` lines.
 
 ## Install
 
