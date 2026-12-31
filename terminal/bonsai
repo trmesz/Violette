@@ -388,9 +388,6 @@ class Scene:
         alea = random.Random(l)
         for x in range(g + 1, g + l - 1):
             decor[x, self.terre] = (alea.choice('~~._'), alea.choice(MOUSSE))
-        legende = f"{self.espece['nom']} · {self.espece['latin']}"[:self.l]
-        debut = (self.l - len(legende)) // 2
-        decor.update({(debut + i, self.h - 1): (c, 8) for i, c in enumerate(legende)})
         return {(x, y): v for (x, y), v in decor.items() if 0 <= x < self.l and 0 <= y < self.h}
 
     def image(self):
