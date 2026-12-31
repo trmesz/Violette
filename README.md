@@ -63,18 +63,18 @@ Violette calls a theme an *ambiance*: one wallpaper and the colors that go with 
 | Name | Family | Mode | Image in `wallpapers/` |
 |---|---|---|---|
 | Onyx | Black | black | `official/noir-onyx.webp` |
-| Prism | Black | black | `official/noir-prisme.png` |
+| Prisme | Black | black | `official/noir-prisme.png` |
 | Numbat | Pink | dark | `official/rose-numbat.png` |
-| Scarlet | Red | dark | `official/rouge-ecarlate.png` |
-| Honey | Orange | dark | `official/orange-miel.jpg` |
-| Dusk | Orange | black | `official/orange-crepuscule.jpg` |
-| Raccoons | Orange | dark | `official/orange-ratons.png` |
-| Forest | Green | dark | `official/foret.png` |
-| Aurora | Green | black | `official/vert-aurore.webp` |
-| Mist | Blue | dark | `official/bleu-brume.jpg` |
-| Lavender | Purple | dark | `official/violet-lavande.jpg` |
+| Écarlate | Red | dark | `official/rouge-ecarlate.png` |
+| Miel | Orange | dark | `official/orange-miel.jpg` |
+| Crépuscule | Orange | black | `official/orange-crepuscule.jpg` |
+| Ratons | Orange | dark | `official/orange-ratons.png` |
+| Forêt | Green | dark | `official/foret.png` |
+| Aurore | Green | black | `official/vert-aurore.webp` |
+| Brume | Blue | dark | `official/bleu-brume.jpg` |
+| Lavande | Purple | dark | `official/violet-lavande.jpg` |
 | Violette | Purple | dark | `wallpaper.jpg` |
-| Comet | Purple | dark | `official/violet-comete.png` |
+| Comète | Purple | dark | `official/violet-comete.png` |
 | Graphite | Grey | black | `official/gris-vagues.jpg` |
 
 **Pick one with Super+W.** Move with the mouse or the arrow keys, preview on the right, click or press Enter
