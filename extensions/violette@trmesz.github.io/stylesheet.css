@@ -1,0 +1,25 @@
+.unlock-dialog-clock { font-family: "JetBrainsMono Nerd Font", monospace; }
+.unlock-dialog-clock .unlock-dialog-clock-time { color: #d69ee6; font-weight: bold; }
+.unlock-dialog-clock .unlock-dialog-clock-date { color: #ffffff; }
+.unlock-dialog-clock .unlock-dialog-clock-hint { color: #d69ee6; }
+
+.unlock-dialog .user-widget { font-family: "JetBrainsMono Nerd Font", monospace; }
+.unlock-dialog .user-widget .user-widget-label { color: #d69ee6; }
+.unlock-dialog .user-widget.vertical .user-icon {
+  border: 3px solid #ba68c8;
+  border-radius: 999px;
+}
+
+.unlock-dialog .login-dialog-prompt-layout StEntry {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  color: #ffffff;
+  background-color: rgba(36, 36, 36, 0.85);
+  border: 2px solid #ba68c8;
+  border-radius: 12px;
+  caret-color: #d69ee6;
+  selection-background-color: #ba68c8;
+}
+.unlock-dialog .login-dialog-prompt-layout StEntry:focus { border-color: #d69ee6; }
+
+.violette-ligne { padding: 5px 12px; border-radius: 10px; }
+.violette-ligne:hover, .violette-ligne:focus { background-color: rgba(255, 255, 255, 0.18); }

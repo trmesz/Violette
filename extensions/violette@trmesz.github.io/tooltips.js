@@ -7,23 +7,18 @@ import {WindowPreview} from 'resource:///org/gnome/shell/ui/windowPreview.js';
 
 import {ACCENT, PALETTE, colorFromFile} from './color.js';
 
-const PINK = '#F38BA8';
-const YELLOW = '#F9E2AF';
-const GREEN = '#A6E3A1';
 const LIGHT_GRAY = '#CDD0DA';
-const TURQUOISE = '#94E2D5';
-const PURPLE = '#D69EE6';
 
 const CHOSEN_COLORS = {
-    'Zen Browser': PINK,
-    'Files': YELLOW,
-    'Fichiers': YELLOW,
-    'Terminal': GREEN,
+    'Zen Browser': 0,
+    'Files': 2,
+    'Fichiers': 2,
+    'Terminal': 3,
     'Settings': LIGHT_GRAY,
     'Paramètres': LIGHT_GRAY,
-    'Resources': TURQUOISE,
-    'Ressources': TURQUOISE,
-    'Obsidian': PURPLE,
+    'Resources': 4,
+    'Ressources': 4,
+    'Obsidian': 6,
 };
 
 function cyclesColors() {
@@ -96,9 +91,10 @@ export class Tooltips {
 
     _paint(label) {
         const {gicon, name} = this._labels.get(label);
+        const chosen = CHOSEN_COLORS[name ?? label.text];
         const color = cyclesColors()
             ? PALETTE[this._cycleIndex++ % PALETTE.length]
-            : CHOSEN_COLORS[name ?? label.text] ?? this._colorOf(gicon);
+            : PALETTE[chosen] ?? chosen ?? this._colorOf(gicon);
         label.style = `color: ${color};`;
     }
 

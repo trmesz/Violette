@@ -41,6 +41,10 @@ link fonts/JetBrainsMonoNerd      .local/share/fonts/JetBrainsMonoNerd
 link config/fonts.conf            .config/fontconfig/fonts.conf
 link config/bulles-couleur        .config/bulles-couleur
 link config/dock-split-pins.json  .config/dock-split-pins.json
+link accord.py                    .local/bin/accord
+link terminal/bonsai              .local/libexec/bonsai
+link wallpapers                   .config/violette/wallpapers
+glib-compile-schemas "$REPO/extensions/violette@trmesz.github.io/schemas"
 
 rc="$DEST/.bashrc"
 if [ -f "$rc" ] && ! grep -q '# >>> violette-theme' "$rc"; then
@@ -56,10 +60,16 @@ if [ "$DEST" != "$HOME" ]; then
 fi
 
 fc-cache -f >/dev/null
+"$REPO/accord.py" fetch || echo "Official wallpapers not downloaded: run accord fetch again."
+if flatpak info app.zen_browser.zen >/dev/null 2>&1; then
+  flatpak override --user --filesystem="$REPO/fonts:ro" app.zen_browser.zen
+fi
 [ -e "$BACKUP/gnome.ini" ] || dconf dump /org/gnome/ > "$BACKUP/gnome.ini"
 dconf load /org/gnome/desktop/interface/  < "$REPO/settings/interface.ini"
 sed "s#@PACK@#$REPO#" "$REPO/settings/background.ini" | dconf load /org/gnome/desktop/background/
 dconf load /org/gnome/shell/extensions/   < "$REPO/settings/extensions.ini"
 dconf load /org/gnome/Ptyxis/             < "$REPO/settings/ptyxis.ini"
 dconf load /org/gnome/shell/              < "$REPO/settings/shell.ini"
+wallpaper="$(sed -n "s#^picture-uri-dark='file://@PACK@/wallpapers/\(.*\)'#\1#p" "$REPO/settings/background.ini")"
+[ -z "$wallpaper" ] || "$REPO/accord.py" "$wallpaper"
 echo "Installed. Log out, then log back in."

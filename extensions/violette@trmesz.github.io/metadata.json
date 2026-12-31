@@ -1,8 +1,10 @@
 {
   "uuid": "violette@trmesz.github.io",
   "name": "Violette",
-  "description": "Purple skin: tinted dock icons at a uniform size, colored tooltips, purple Alt-Tab.",
+  "description": "Purple skin: tinted dock icons at a uniform size, colored tooltips, purple Alt-Tab, themed lock screen.",
   "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.violette",
+  "session-modes": ["user", "unlock-dialog"],
   "version-name": "1.0",
   "url": "https://github.com/trmesz/Violette"
 }

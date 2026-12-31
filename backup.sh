@@ -28,7 +28,7 @@ uri=$(gsettings get org.gnome.desktop.background picture-uri-dark | tr -d "'")
 image=$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1].removeprefix("file://")))' "$uri")
 if [ -f "$image" ]; then
   case "$image" in
-    "$REPO"/wallpapers/*) name="${image##*/}" ;;
+    "$REPO"/wallpapers/*) name="${image#"$REPO"/wallpapers/}" ;;
     *) name="wallpaper.${image##*.}"; cp "$image" "wallpapers/$name" ;;
   esac
   dconf dump /org/gnome/desktop/background/ |

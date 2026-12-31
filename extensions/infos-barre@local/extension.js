@@ -3,6 +3,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import NM from 'gi://NM';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 import UPower from 'gi://UPowerGlib';
 
@@ -11,14 +12,31 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
+import {BoutonGsr} from './gsrButton.js';
+
 const COLORS = {perf: '#89b4fa', network: '#a6e3a1', sound: '#fab387', battery: '#cba6f7'};
 const INTERVAL = 3;
 
-const makeLabel = color => {
+const PALETTE_FILE = GLib.build_filenamev([GLib.get_user_config_dir(), 'violette', 'accord.json']);
+
+function colorOf(role) {
+    const key = {network: 'reseau', sound: 'son', battery: 'batterie'}[role] ?? role;
+    try {
+        return JSON.parse(readFile(PALETTE_FILE)).barre[key] ?? COLORS[role];
+    } catch {
+        return COLORS[role];
+    }
+}
+
+const paint = (label, role) => {
+    label.style = `color: ${colorOf(role)}; padding: 0 4px;`;
+};
+
+const makeLabel = role => {
     const label = new St.Label({
         y_align: Clutter.ActorAlign.CENTER,
-        style: `color: ${color}; padding: 0 4px;`,
     });
+    paint(label, role);
     label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
     return label;
 };
@@ -58,18 +76,24 @@ export default class PanelInfo extends Extension {
         this._previousCpu = null;
         this._gpu = '';
         this._sensor = findCpuSensor();
+        this._monitor = Gio.File.new_for_path(PALETTE_FILE).monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this._monitor.connect('changed', () => this._repaint());
 
         this._button = new PanelMenu.Button(0.0, 'Info', true);
+        this._button.remove_style_class_name('panel-button');
+        this._button.set({reactive: false, can_focus: false, track_hover: false});
         const box = new St.BoxLayout();
-        this._batteryBox = new St.BoxLayout();
-        this._perf = makeLabel(COLORS.perf);
-        this._perf.style += ' margin-left: 16px;';
-        box.add_child(this._batteryBox);
-        box.add_child(this._perf);
+        this._batteryBox = new St.BoxLayout({style: 'spacing: 10px;'});
+        this._devices = this._makePill(this._batteryBox, 'solaar.desktop');
+        this._devices.hide();
+        this._perf = makeLabel('perf');
+        box.add_child(this._devices);
+        box.add_child(this._makePill(this._perf, 'net.nokyan.Resources.desktop'));
         this._button.add_child(box);
         Main.panel.addToStatusArea(this.uuid, this._button, 0, 'right');
         this._reposition();
         Main.panel._rightBox.connectObject('child-added', () => this._reposition(), this);
+        this._gsr = new BoutonGsr(`${this.uuid}-gsr`);
         this._measure();
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVAL, () => {
             this._measure();
@@ -97,6 +121,29 @@ export default class PanelInfo extends Extension {
             this._startupTimer = null;
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    _repaint() {
+        const labels = [[this._perf, 'perf'], [this._soundLabel, 'sound'], [this._networkLabel, 'network'],
+            ...[...this._batteries.values()].map(({label}) => [label, 'battery'])];
+        for (const [label, role] of labels) {
+            if (label)
+                paint(label, role);
+        }
+    }
+
+    _makePill(child, application) {
+        const pill = new St.Button({
+            style_class: 'panel-button',
+            style: 'padding: 0 8px;',
+            child,
+            can_focus: true,
+        });
+        pill.connect('clicked', () => {
+            Main.overview.hide();
+            Shell.AppSystem.get_default().lookup_app(application)?.activate();
+        });
+        return pill;
     }
 
     _reposition() {
@@ -149,9 +196,9 @@ export default class PanelInfo extends Extension {
         const path = device.get_object_path();
         if (this._batteries.has(path))
             return;
-        const block = new St.BoxLayout({style: 'margin-left: 10px;'});
+        const block = new St.BoxLayout();
         const icon = new St.Icon({style_class: 'system-status-icon'});
-        const label = makeLabel(COLORS.battery);
+        const label = makeLabel('battery');
         block.add_child(icon);
         block.add_child(label);
         this._batteryBox.add_child(block);
@@ -168,6 +215,10 @@ export default class PanelInfo extends Extension {
 
     _labelBatteries() {
         const visible = [...this._batteries.values()].filter(b => b.block.visible);
+        this._devices.set({
+            visible: visible.length > 0,
+            reactive: visible.some(b => /^Logitech/i.test(b.device.model ?? '')),
+        });
         const names = visible.map(b => shortName(b.device.model));
         const ranks = new Map();
         visible.forEach(({device, label}, i) => {
@@ -191,7 +242,7 @@ export default class PanelInfo extends Extension {
 
     _addSound(indicator) {
         this._soundIndicator = indicator;
-        this._soundLabel = makeLabel(COLORS.sound);
+        this._soundLabel = makeLabel('sound');
         indicator.add_child(this._soundLabel);
         this._mixer = Volume.getMixerControl();
         this._mixer.connectObject(
@@ -219,7 +270,7 @@ export default class PanelInfo extends Extension {
     }
 
     _addNetwork(indicator) {
-        this._networkLabel = makeLabel(COLORS.network);
+        this._networkLabel = makeLabel('network');
         indicator.add_child(this._networkLabel);
         NM.Client.new_async(this._cancellable, (_o, result) => {
             try {
@@ -246,6 +297,10 @@ export default class PanelInfo extends Extension {
 
     disable() {
         this._cancellable.cancel();
+        this._monitor.cancel();
+        this._monitor = null;
+        this._gsr?.destroy();
+        this._gsr = null;
         Main.panel._rightBox.disconnectObject(this);
         this._upower?.disconnectObject(this);
         for (const path of [...this._batteries.keys()])
@@ -263,6 +318,6 @@ export default class PanelInfo extends Extension {
         this._button?.destroy();
         this._soundIndicator?._syncIndicatorsVisible();
         this._timer = this._startupTimer = this._mixer = this._sink = this._nm = null;
-        this._batteryBox = this._soundLabel = this._networkLabel = this._button = this._perf = this._soundIndicator = null;
+        this._batteryBox = this._soundLabel = this._networkLabel = this._button = this._devices = this._perf = this._soundIndicator = null;
     }
 }

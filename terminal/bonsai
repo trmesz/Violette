@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+import json
+import math
+import random
+import select
+import shutil
+import signal
+import sys
+import termios
+import tty
+from pathlib import Path
+
+ACCORD = Path.home() / '.config/violette/accord.json'
+IMAGES_PAR_SECONDE = 12
+DUREE_BOIS = 6
+DUREE_FEUILLAGE = 5
+DUREE_AU_SOL = 60
+DENSITE_CHUTES = 2.4
+EMPILEMENT = 0.35
+GLISSADE_AU_SOL = 0.012
+FREMISSEMENT = 0.3
+
+ECORCE = (94, 94, 95, 130)
+BOIS_MORT = (7, 15, 7)
+MOUSSE = (2, 2, 8)
+POT_BORD, POT_CORPS = 13, 5
+
+ESPECES = {
+    'wisteria': dict(
+        nom='Japanese wisteria', latin='Wisteria floribunda',
+        tronc=((0.02, 0), (-0.09, 0.17), (0.07, 0.34), (-0.05, 0.52), (0.02, 0.68), (0.01, 0.82)),
+        epaisseur=(0.11, 0.03),
+        branches=(((-0.03, 0.54), (-0.17, 0.70), (-0.35, 0.73)),
+                  ((0.02, 0.66), (0.17, 0.79), (0.35, 0.79)),
+                  ((0.01, 0.80), (0.07, 0.89), (0.01, 0.93))),
+        masses=((-0.29, 0.77, 0.17, 0.08), (0.29, 0.83, 0.17, 0.08), (0.0, 0.90, 0.23, 0.10),
+                (-0.11, 0.78, 0.12, 0.06), (0.13, 0.74, 0.12, 0.06)),
+        chutes=('.,*o', 3.0),
+    ),
+    'cherry': dict(
+        nom='Japanese cherry', latin='Prunus serrulata',
+        tronc=((0.0, 0), (0.09, 0.18), (-0.06, 0.38), (0.05, 0.57), (-0.02, 0.72), (0.0, 0.83)),
+        epaisseur=(0.10, 0.025),
+        branches=(((0.04, 0.28), (-0.14, 0.40), (-0.30, 0.45)),
+                  ((0.0, 0.46), (0.16, 0.52), (0.31, 0.57)),
+                  ((0.03, 0.58), (-0.12, 0.68), (-0.25, 0.71)),
+                  ((0.0, 0.69), (0.12, 0.76), (0.22, 0.80))),
+        masses=((-0.28, 0.49, 0.18, 0.10), (0.29, 0.61, 0.19, 0.11), (-0.22, 0.75, 0.19, 0.11),
+                (0.20, 0.81, 0.17, 0.10), (0.0, 0.89, 0.20, 0.12)),
+        chutes=('&*,.', 5.0),
+    ),
+    'maple': dict(
+        nom='Japanese maple', latin='Acer palmatum',
+        tronc=((-0.02, 0), (0.03, 0.15), (-0.05, 0.30), (0.02, 0.46), (-0.01, 0.62), (0.02, 0.78)),
+        epaisseur=(0.12, 0.025),
+        branches=(((0.0, 0.34), (-0.17, 0.47), (-0.32, 0.53)),
+                  ((0.0, 0.40), (0.18, 0.49), (0.33, 0.52)),
+                  ((0.01, 0.50), (-0.12, 0.62), (-0.26, 0.70)),
+                  ((0.01, 0.56), (0.14, 0.65), (0.27, 0.68))),
+        masses=((-0.32, 0.53, 0.15, 0.08), (0.33, 0.52, 0.15, 0.08), (-0.24, 0.73, 0.21, 0.11),
+                (0.25, 0.71, 0.21, 0.11), (0.02, 0.72, 0.16, 0.09), (0.0, 0.87, 0.28, 0.14)),
+        chutes=('*vw^,', 6.0),
+    ),
+    'pyracantha': dict(
+        nom='Firethorn', latin='Pyracantha coccinea',
+        tronc=((-0.16, 0), (-0.10, 0.18), (0.01, 0.34), (-0.02, 0.50), (0.10, 0.66), (0.14, 0.78)),
+        epaisseur=(0.10, 0.03),
+        branches=(((-0.04, 0.27), (-0.18, 0.37), (-0.28, 0.44)),
+                  ((0.0, 0.46), (0.17, 0.52), (0.31, 0.58)),
+                  ((0.02, 0.56), (-0.10, 0.63), (-0.20, 0.68))),
+        masses=((-0.29, 0.49, 0.16, 0.09), (0.33, 0.63, 0.16, 0.09), (-0.17, 0.72, 0.21, 0.11),
+                (0.18, 0.83, 0.26, 0.14), (0.02, 0.89, 0.15, 0.09)),
+        chutes=('o,\'.', 1.2),
+    ),
+    'pine': dict(
+        nom='Japanese black pine', latin='Pinus thunbergii',
+        tronc=((0.0, 0), (-0.05, 0.18), (0.06, 0.36), (-0.03, 0.56), (0.04, 0.72), (0.02, 0.86)),
+        epaisseur=(0.13, 0.03),
+        branches=(((0.02, 0.31), (-0.14, 0.42), (-0.30, 0.44)),
+                  ((0.02, 0.45), (0.17, 0.54), (0.32, 0.56)),
+                  ((-0.01, 0.59), (-0.13, 0.68), (-0.26, 0.70)),
+                  ((0.03, 0.70), (0.13, 0.77), (0.23, 0.79))),
+        masses=((-0.31, 0.45, 0.19, 0.075), (0.32, 0.57, 0.19, 0.075), (-0.26, 0.71, 0.17, 0.07),
+                (0.23, 0.80, 0.16, 0.07), (0.02, 0.91, 0.19, 0.10)),
+        chutes=('\'|,', 1.0),
+    ),
+    'cedar': dict(
+        nom='Blue Atlas cedar', latin="Cedrus atlantica 'Glauca'",
+        tronc=((0.0, 0), (0.012, 0.25), (-0.012, 0.50), (0.008, 0.72), (0.0, 0.90)),
+        epaisseur=(0.11, 0.02),
+        branches=(((0.0, 0.31), (-0.17, 0.39), (-0.36, 0.37)),
+                  ((0.0, 0.38), (0.17, 0.46), (0.37, 0.43)),
+                  ((0.0, 0.50), (-0.15, 0.58), (-0.31, 0.56)),
+                  ((0.0, 0.57), (0.14, 0.65), (0.29, 0.63)),
+                  ((0.0, 0.69), (-0.11, 0.76), (-0.22, 0.74)),
+                  ((0.0, 0.75), (0.10, 0.82), (0.19, 0.80))),
+        masses=((-0.29, 0.38, 0.19, 0.055), (0.30, 0.44, 0.19, 0.055), (-0.25, 0.57, 0.17, 0.055),
+                (0.23, 0.64, 0.16, 0.055), (-0.18, 0.75, 0.13, 0.05), (0.15, 0.81, 0.12, 0.05),
+                (0.0, 0.91, 0.12, 0.09)),
+        chutes=('\'.-', 0.8),
+    ),
+    'juniper': dict(
+        nom='Chinese juniper', latin='Juniperus chinensis',
+        tronc=((-0.22, 0), (-0.25, 0.17), (-0.10, 0.33), (-0.13, 0.52), (0.02, 0.67), (0.16, 0.75)),
+        epaisseur=(0.12, 0.035),
+        branches=(((-0.10, 0.36), (0.05, 0.47), (0.19, 0.50)),
+                  ((-0.11, 0.54), (0.08, 0.63), (0.30, 0.66)),
+                  ((0.02, 0.67), (0.20, 0.80), (0.34, 0.82)),
+                  ((-0.03, 0.64), (0.0, 0.79), (0.08, 0.86))),
+        masses=((0.19, 0.50, 0.17, 0.065), (0.31, 0.66, 0.18, 0.075), (0.24, 0.83, 0.24, 0.10),
+                (0.05, 0.89, 0.15, 0.085), (0.40, 0.76, 0.10, 0.06)),
+        mort=(((-0.21, 0.27), (-0.34, 0.37), (-0.37, 0.49), (-0.45, 0.55)),
+              ((-0.13, 0.50), (-0.24, 0.64), (-0.23, 0.74), (-0.31, 0.83))),
+        vent=2.2, sens=1,
+        chutes=('\'-~,', 3.0),
+    ),
+}
+
+
+def courbe(points, pas=40):
+    bouts = [points[0], *points, points[-1]]
+    for a, b, c, d in zip(bouts, bouts[1:], bouts[2:], bouts[3:]):
+        for i in range(pas):
+            t = i / pas
+            yield tuple(
+                0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t
+                       + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)
+                for k in (0, 1))
+    yield points[-1]
+
+
+class Scene:
+    def __init__(self, largeur, hauteur, nom, hasard=None):
+        self.l, self.h = largeur, hauteur
+        self.r = hasard or random.Random()
+        self.nom = nom
+        self.espece = ESPECES[nom]
+        self.terre = max(3, hauteur - 5)
+        self.table = max(0, hauteur - 2)
+        self.pot_l = max(12, min(largeur - 4, int(largeur * 0.55)))
+        self.pot_x = (largeur - self.pot_l) // 2
+        self.haut = max(2, int((self.terre - 1) * 0.92))
+        self.envergure = max(8, min(largeur - 2, int(self.haut * 2.1)))
+        self.bois = {}
+        self.feuilles = {}
+        self._pousser_bois()
+        self._pousser_feuilles()
+        self.mort = {}
+        self._secher()
+        self.a_pousser = list(self.bois.items())
+        self.a_eclore = list(self.feuilles.items())
+        self.r.shuffle(self.a_eclore)
+        self.a_eclore += self.mort.items()
+        self.visibles_bois = {}
+        self.visibles_feuilles = {}
+        self.au_sol = {}
+        self.en_vol = []
+        self.age = 0
+        self.sens = self.espece.get('sens') or self.r.choice((-1, 1))
+        self.rafale, self.duree_rafale = 0, 1
+        self.vent = self.force = 0.0
+
+    def _case(self, u, v):
+        return self.l / 2 + u * self.envergure, self.terre - 1 - v * self.haut
+
+    def _dedans(self, x, y):
+        return 0 <= x < self.l and 0 <= y < self.terre
+
+    def _tracer(self, cible, points, debut, fin, teintes):
+        trace = [self._case(u, v) for u, v in courbe(points)]
+        for i, (x, y) in enumerate(trace):
+            avant, apres = trace[max(0, i - 3)], trace[min(len(trace) - 1, i + 3)]
+            dx, dy = apres[0] - avant[0], avant[1] - apres[1]
+            couche = abs(dx) > 2.4 * abs(dy)
+            bord = '_' if couche else '/' if dx > 0.45 * abs(dy) else '\\' if dx < -0.45 * abs(dy) else '|'
+            large = max(1, round(debut + (fin - debut) * i / len(trace)))
+            if couche:
+                for rang in range(1 if large < 3 else 2):
+                    if self._dedans(round(x), round(y) + rang):
+                        cible[round(x), round(y) + rang] = ('~' if rang else bord, self.r.choice(teintes))
+                continue
+            gauche = round(x - large / 2)
+            for k in range(large):
+                c = bord
+                if large > 2 and 0 < k < large - 1:
+                    c = self.r.choice((bord, '|', '|', ';', ':'))
+                if self._dedans(gauche + k, round(y)):
+                    cible[gauche + k, round(y)] = (c, self.r.choice(teintes))
+
+    def _pousser_bois(self):
+        base, cime = (e * self.envergure for e in self.espece['epaisseur'])
+        tronc = self.espece['tronc']
+        self._tracer(self.bois, tronc, base, cime, ECORCE)
+        x, y = self._case(*tronc[0])
+        for rang, evasement in ((0, 0.75), (1, 0.62)):
+            demi = max(1, round(base * evasement))
+            for k in range(-demi, demi + 1):
+                ou = round(x) + k, round(y) - rang
+                if self._dedans(*ou) and ou not in self.bois:
+                    self.bois[ou] = ('/' if k < 0 else '\\', self.r.choice(ECORCE))
+        for branche in self.espece['branches']:
+            self._tracer(self.bois, branche, base * 0.34, 1, ECORCE)
+
+    def _secher(self):
+        if 'mort' not in self.espece:
+            return
+        base, _ = (e * self.envergure for e in self.espece['epaisseur'])
+        for bois_mort in self.espece['mort']:
+            self._tracer(self.mort, bois_mort, base * 0.3, 1, BOIS_MORT)
+        for u, v in courbe(self.espece['tronc'][:-1]):
+            x, y = self._case(u, v)
+            ou = round(x - base * 0.18 * (1 - v)), round(y)
+            if ou in self.bois:
+                self.mort[ou] = (self.bois[ou][0], self.r.choice(BOIS_MORT))
+
+    def _masse(self, u, v, ru, rv):
+        x, y = self._case(u, v)
+        rx = max(2.0, ru * self.envergure)
+        ry = max(1.2, rv * self.haut)
+        for dy in range(-int(ry) - 1, int(ry) + 1):
+            for dx in range(-int(rx) - 1, int(rx) + 2):
+                d = (dx / rx) ** 2 + (dy / (ry if dy < 0 else ry * 0.55)) ** 2
+                penche = -dy * 0.7 if 'sens' in self.espece else 0
+                px, py = round(x + dx + penche), round(y + dy)
+                if d <= 1.15 and self._dedans(px, py):
+                    yield px, py, d, dy / ry
+
+    def _pousser_feuilles(self):
+        habiller = getattr(self, f'_{self.nom}')
+        for masse in self.espece['masses']:
+            habiller(masse)
+
+    def _semer(self, masse, choisir, densite, voile=0.6):
+        for x, y, d, niveau in self._masse(*masse):
+            seuil = densite * (1 - 0.3 * d * d) * (voile if (x, y) in self.bois else 1)
+            if self.r.random() < seuil:
+                self.feuilles[x, y] = choisir(x, y, niveau)
+
+    def _wisteria(self, masse):
+        r = self.r
+        self._semer(masse, lambda *_: (r.choice('"\'vY,'), r.choice((2, 2, 10))), 0.9)
+        u, v, ru, rv = masse
+        x, y = self._case(u, v)
+        rx = max(2, int(ru * self.envergure))
+        for colonne in range(int(x) - rx + 1, int(x) + rx, 4):
+            colonne += r.randint(-1, 1)
+            depart = round(y + rv * self.haut * r.uniform(0.0, 0.5))
+            long = max(2, int(self.haut * r.uniform(0.10, 0.36)))
+            for i in range(long):
+                part = i / long
+                demi = 1 if part < 0.5 else 0
+                signes = '@8' if part < 0.3 else '0o' if part < 0.65 else 'o*' if part < 0.85 else '.:'
+                for k in range(-demi, demi + 1):
+                    ou = colonne + k, depart + i
+                    if self._dedans(*ou) and r.random() < (0.92 if k == 0 else 0.55):
+                        self.feuilles[ou] = (r.choice(signes), r.choice((13, 13, 5) if part < 0.6 else (5, 5, 13)))
+
+    def _cherry(self, masse):
+        r = self.r
+        self._semer(masse, lambda *_: (r.choice('&&&&*'), r.choice((13, 13, 13, 5, 15))), 1.0)
+
+    def _maple(self, masse):
+        r = self.r
+        self._semer(masse, lambda x, y, niveau: (
+            r.choice('**vYwx^'), r.choice((9, 9, 1, 5) if niveau < -0.2 else (1, 1, 9))), 0.95)
+
+    def _pyracantha(self, masse):
+        r = self.r
+        self._semer(masse, lambda *_: (r.choice('"\',:v%'), r.choice((2, 2, 10))), 0.95)
+        cases = [(x, y) for x, y, d, _ in self._masse(*masse) if d < 0.75]
+        for x, y in r.sample(cases, len(cases) // 10):
+            teinte = r.choice((5, 5, 5, 11))
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (-1, 0)):
+                if self._dedans(x + dx, y + dy) and r.random() < 0.8:
+                    self.feuilles[x + dx, y + dy] = (r.choice('o@o'), teinte)
+
+    def _pine(self, masse):
+        r = self.r
+        self._semer(masse, lambda x, y, niveau: (
+            '\\|/'[(x + 2 * (y % 2)) % 3], r.choice((10, 2) if niveau < -0.45 else (2, 2, 2, 8))), 1.15, 0.8)
+
+    def _cedar(self, masse):
+        r = self.r
+        self._semer(masse, lambda x, y, niveau: (
+            r.choice('**+*' if niveau < 0 else '~-*='),
+            14 if niveau < -0.5 else 6 if niveau < 0.1 else 4), 1.05, 0.8)
+
+    def _juniper(self, masse):
+        r = self.r
+        self._semer(masse, lambda x, y, niveau: (
+            r.choice('%&%#@'),
+            r.choice((14, 6) if niveau < -0.45 else (6, 6, 4) if niveau < 0.05 else (4, 4, 12))), 1.05, 0.7)
+
+    def avancer(self):
+        self.age += 1
+        if self.a_pousser:
+            pas = max(1, math.ceil(len(self.bois) / (DUREE_BOIS * IMAGES_PAR_SECONDE)))
+            self.visibles_bois.update(self.a_pousser[:pas])
+            del self.a_pousser[:pas]
+        elif self.a_eclore:
+            total = len(self.feuilles) + len(self.mort)
+            pas = max(1, math.ceil(total / (DUREE_FEUILLAGE * IMAGES_PAR_SECONDE)))
+            self.visibles_feuilles.update(self.a_eclore[:pas])
+            del self.a_eclore[:pas]
+        else:
+            self._souffler()
+        self._voler()
+
+    def _souffler(self):
+        r = self.r
+        if self.rafale:
+            self.rafale -= 1
+        elif r.random() < 1 / (6 * IMAGES_PAR_SECONDE):
+            self.duree_rafale = self.rafale = int(r.uniform(2.5, 6) * IMAGES_PAR_SECONDE)
+        self.force = math.sin(math.pi * self.rafale / self.duree_rafale) if self.rafale else 0.0
+        signes, par_seconde = self.espece['chutes']
+        rythme = par_seconde * DENSITE_CHUTES * (1 + 3 * self.force) / IMAGES_PAR_SECONDE
+        sources = list(self.feuilles.items())
+        for _ in range(int(rythme) + (r.random() < rythme % 1) if sources else 0):
+            (x, y), (_, teinte) = r.choice(sources)
+            self.en_vol.append([float(x), float(y), r.uniform(0.08, 0.26), r.uniform(0, 6.3),
+                                r.choice(signes), teinte])
+
+    def _voler(self):
+        cible = self.sens * (0.1 + 0.9 * self.force) * self.espece.get('vent', 1)
+        self.vent += (cible - self.vent) * 0.15
+        encore = []
+        for x, y, vitesse, angle, c, teinte in self.en_vol:
+            angle += 0.22 + 0.2 * self.force
+            x += math.sin(angle) * 0.4 + self.vent * (0.6 + 2 * vitesse)
+            y += vitesse * (1 + 0.5 * math.cos(angle * 2)) * (1 - 0.6 * self.force)
+            colonne = round(x)
+            if not 0 <= colonne < self.l:
+                continue
+            appui = self._appui(colonne)
+            if y >= appui:
+                self._deposer(colonne, appui, c, teinte)
+            else:
+                encore.append([x, y, vitesse, angle, c, teinte])
+        self.en_vol = encore
+        self._balayer()
+
+    def _appui(self, colonne):
+        return self.terre if self.pot_x <= colonne < self.pot_x + self.pot_l else self.table
+
+    def _deposer(self, colonne, appui, c, teinte):
+        dessus = colonne, appui - 1
+        if (appui == self.terre and (colonne, appui) in self.au_sol and dessus not in self.visibles_bois
+                and self.r.random() < EMPILEMENT):
+            appui -= 1
+        self.au_sol[colonne, appui] = (c, teinte, DUREE_AU_SOL * IMAGES_PAR_SECONDE)
+
+    def _balayer(self):
+        restes = {}
+        for (x, y), (c, teinte, vie) in sorted(self.au_sol.items(), key=lambda petale: -petale[0][1]):
+            if vie <= 1:
+                continue
+            if y == self.terre - 1 and (x, self.terre) not in restes:
+                y = self.terre
+            if self.r.random() < GLISSADE_AU_SOL * self.force:
+                voisine = x + self.sens, self._appui(x + self.sens)
+                if 0 <= voisine[0] < self.l and voisine not in restes and voisine not in self.au_sol:
+                    x, y = voisine
+            restes[x, y] = (c, teinte, vie - 1)
+        self.au_sol = restes
+
+    def _feuillage(self):
+        if not self.force:
+            return self.visibles_feuilles
+        seuil = 1 - FREMISSEMENT * self.force
+        feuillage = {}
+        for (x, y), feuille in self.visibles_feuilles.items():
+            poussee = x + self.sens, y
+            if ((x, y) not in self.mort and poussee not in self.visibles_feuilles
+                    and poussee not in self.visibles_bois and self._dedans(*poussee)
+                    and math.sin(self.age * 0.45 - x * self.sens * 0.35 + y * 0.6) > seuil):
+                feuillage[poussee] = feuille
+            else:
+                feuillage[x, y] = feuille
+        return feuillage
+
+    def _decor(self):
+        g, l = self.pot_x, self.pot_l
+        lignes = (':' + '_' * (l - 2) + ':', ' \\' + ' ' * (l - 4) + '/ ',
+                  '  \\' + '_' * (l - 6) + '/  ', '  (_)' + ' ' * (l - 10) + '(_)  ')
+        decor = {(g + i, self.terre + rang): (c, POT_BORD if rang == 0 else POT_CORPS)
+                 for rang, ligne in enumerate(lignes) for i, c in enumerate(ligne) if c != ' '}
+        alea = random.Random(l)
+        for x in range(g + 1, g + l - 1):
+            decor[x, self.terre] = (alea.choice('~~._'), alea.choice(MOUSSE))
+        legende = f"{self.espece['nom']} · {self.espece['latin']}"[:self.l]
+        debut = (self.l - len(legende)) // 2
+        decor.update({(debut + i, self.h - 1): (c, 8) for i, c in enumerate(legende)})
+        return {(x, y): v for (x, y), v in decor.items() if 0 <= x < self.l and 0 <= y < self.h}
+
+    def image(self):
+        image = self._decor()
+        image.update(self.visibles_bois)
+        image.update(self._feuillage())
+        image.update({ou: (c, teinte) for ou, (c, teinte, _) in self.au_sol.items()})
+        for x, y, _, _, c, teinte in self.en_vol:
+            x, y = round(x), round(y)
+            if 0 <= x < self.l and 0 <= y < self.h:
+                image[x, y] = (c, teinte)
+        return image
+
+    def adulte(self):
+        self.visibles_bois = dict(self.bois)
+        self.visibles_feuilles = {**self.feuilles, **self.mort}
+        self.a_pousser, self.a_eclore = [], []
+        return self.image()
+
+
+def espece_accordee():
+    try:
+        nom = json.loads(ACCORD.read_text()).get('arbre')
+    except (OSError, ValueError, AttributeError):
+        nom = None
+    return nom if nom in ESPECES else 'wisteria'
+
+
+def peindre(teinte, c):
+    return f'\x1b[38;5;{teinte}m{c}'
+
+
+def afficher(image, ancienne):
+    sortie = [f'\x1b[{y + 1};{x + 1}H ' for x, y in ancienne.keys() - image.keys()]
+    sortie += [f'\x1b[{y + 1};{x + 1}H{peindre(teinte, c)}'
+               for (x, y), (c, teinte) in image.items() if ancienne.get((x, y)) != (c, teinte)]
+    sys.stdout.write(''.join(sortie))
+    sys.stdout.flush()
+
+
+def imprimer(scene):
+    image = scene.adulte()
+    for y in range(scene.h):
+        print(''.join(peindre(image[x, y][1], image[x, y][0]) if (x, y) in image else ' '
+                      for x in range(scene.l)) + '\x1b[0m')
+
+
+def animer(choix):
+    redimensionne = [False]
+    signal.signal(signal.SIGWINCH, lambda *_: redimensionne.__setitem__(0, True))
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, lambda *_: sys.exit(0))
+    clavier = sys.stdin.fileno() if sys.stdin.isatty() else None
+    reglages = termios.tcgetattr(clavier) if clavier is not None else None
+    try:
+        if clavier is not None:
+            tty.setcbreak(clavier)
+        sys.stdout.write('\x1b[?1049h\x1b[?25l')
+        while True:
+            redimensionne[0] = False
+            sys.stdout.write('\x1b[0m\x1b[2J')
+            taille = shutil.get_terminal_size()
+            nom = choix or espece_accordee()
+            scene, ancienne = Scene(taille.columns, taille.lines, nom), {}
+            while not redimensionne[0] and (choix or scene.age % IMAGES_PAR_SECONDE or espece_accordee() == nom):
+                scene.avancer()
+                image = scene.image()
+                afficher(image, ancienne)
+                ancienne = image
+                lu, _, _ = select.select([clavier] if clavier is not None else [], [], [],
+                                         1 / IMAGES_PAR_SECONDE)
+                if lu and sys.stdin.read(1) == 'q':
+                    return
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sys.stdout.write('\x1b[0m\x1b[?25h\x1b[?1049l')
+        sys.stdout.flush()
+        if reglages:
+            termios.tcsetattr(clavier, termios.TCSADRAIN, reglages)
+
+
+def main(arguments):
+    image = '--image' in arguments
+    noms = [a for a in arguments if a != '--image']
+    if len(noms) > 1 or (noms and noms[0] not in ESPECES):
+        sys.exit(f"Usage: bonsai [--image] [{'|'.join(ESPECES)}]")
+    choix = noms[0] if noms else None
+    if image:
+        taille = shutil.get_terminal_size()
+        imprimer(Scene(taille.columns, taille.lines - 1, choix or espece_accordee()))
+    else:
+        animer(choix)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

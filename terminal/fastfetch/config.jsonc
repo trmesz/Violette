@@ -7,11 +7,11 @@
       "right": 4
     },
     "color": {
-      "1": "38;2;214;158;230",
-      "2": "38;2;186;104;200",
-      "3": "38;2;165;123;214",
-      "4": "38;2;154;140;235",
-      "5": "38;2;137;180;250"
+      "1": "95",
+      "2": "35",
+      "3": "35",
+      "4": "34",
+      "5": "34"
     }
   },
   "display": {
@@ -24,103 +24,103 @@
     {
       "type": "title",
       "color": {
-        "user": "38;2;214;158;230",
+        "user": "95",
         "at": "90",
-        "host": "38;2;137;180;250"
+        "host": "34"
       }
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;214;158;230m── system ────────────────────────"
+      "format": "\u001b[95m── system ────────────────────────"
     },
     {
       "type": "os",
       "key": "  OS",
-      "keyColor": "38;2;214;158;230"
+      "keyColor": "95"
     },
     {
       "type": "kernel",
       "key": "  Kernel",
-      "keyColor": "38;2;214;158;230"
+      "keyColor": "95"
     },
     {
       "type": "uptime",
       "key": "  Uptime",
-      "keyColor": "38;2;214;158;230"
+      "keyColor": "95"
     },
     {
       "type": "packages",
       "key": "  Packages",
-      "keyColor": "38;2;214;158;230"
+      "keyColor": "95"
     },
     {
       "type": "shell",
       "key": "  Shell",
-      "keyColor": "38;2;214;158;230"
+      "keyColor": "95"
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;137;180;250m── desktop ───────────────────────"
+      "format": "\u001b[34m── desktop ───────────────────────"
     },
     {
       "type": "de",
       "key": "  Desktop",
-      "keyColor": "38;2;137;180;250"
+      "keyColor": "34"
     },
     {
       "type": "theme",
       "key": "  Theme",
-      "keyColor": "38;2;137;180;250"
+      "keyColor": "34"
     },
     {
       "type": "icons",
       "key": "  Icons",
-      "keyColor": "38;2;137;180;250"
+      "keyColor": "34"
     },
     {
       "type": "terminalfont",
       "key": "  Font",
-      "keyColor": "38;2;137;180;250"
+      "keyColor": "34"
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;250;179;135m── hardware ──────────────────────"
+      "format": "\u001b[93m── hardware ──────────────────────"
     },
     {
       "type": "cpu",
       "key": "  CPU",
-      "keyColor": "38;2;250;179;135"
+      "keyColor": "93"
     },
     {
       "type": "gpu",
       "key": "  GPU",
-      "keyColor": "38;2;250;179;135",
+      "keyColor": "93",
       "hideType": "integrated"
     },
     {
       "type": "memory",
       "key": "  RAM",
-      "keyColor": "38;2;250;179;135"
+      "keyColor": "93"
     },
     {
       "type": "display",
       "key": "  Display",
-      "keyColor": "38;2;250;179;135"
+      "keyColor": "93"
     },
     {
       "type": "custom",
-      "format": "\u001b[38;2;166;227;161m── storage & network ─────────────"
+      "format": "\u001b[32m── storage & network ─────────────"
     },
     {
       "type": "disk",
       "key": "  Disk",
-      "keyColor": "38;2;166;227;161",
+      "keyColor": "32",
       "folders": "/"
     },
     {
       "type": "localip",
       "key": "  IP",
-      "keyColor": "38;2;166;227;161"
+      "keyColor": "32"
     },
     "break",
     {

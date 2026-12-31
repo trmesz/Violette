@@ -9,12 +9,31 @@ Built for GNOME Shell 50 on Ubuntu. Other versions and distributions have not be
 
 - A GTK and GNOME Shell theme, based on Orchis.
 - Purple Tela circle icons.
+- 14 ambiances: one wallpaper each, recoloring the whole desktop to match.
+- Smooth window animations and a themed lock screen.
+- An ASCII bonsai whose species follows the ambiance.
 - Dock effects: tinted icons with true colors on hover, uniform icon size, press animation on launch.
 - Tooltips in the color of each application.
 - A purple Alt-Tab switcher.
-- Performance, network, volume and device batteries as text in the top bar.
+- Performance, network, volume and device batteries as text in the top bar, and a GPU Screen Recorder button.
 - A purple terminal prompt, color palette and fastfetch summary.
 - JetBrainsMono Nerd Font and a wallpaper.
+
+## Ambiances
+
+Press Super+W to pick an ambiance. It recolors the theme, icons, top bar, dock, terminal, fastfetch, btop,
+cava and lock screen. From a terminal: `accord official/rose-numbat.png`. The `Violette` ambiance restores
+the original colors. Any image added to `wallpapers/` becomes an ambiance.
+
+`wallpapers/catalogue.json` sets each one: family (`famille`), name (`nom`), hue (`teinte`), color strength
+(`force`), `mode` (`sombre` dark, `noir` black, `clair` light), window tint (`surface`) and accent
+brightness (`eclat`).
+
+The official wallpapers come from the Ubuntu packages named in `source`. They are not stored here:
+`install.sh` downloads them with `accord fetch`. Each author keeps their rights, see the `copyright` file of
+the package.
+
+`~/.local/libexec/bonsai` shows the tree of the current ambiance. Test the colors with `python3 test_accord.py`.
 
 ## Install
 
@@ -47,7 +66,8 @@ Anything it replaces is kept in `~/.violette-theme-backup`.
 | `applications` | launchers that use these icons |
 | `terminal` | prompt, fastfetch, color palette |
 | `fonts` | JetBrainsMono Nerd Font |
-| `wallpapers` | the wallpaper |
+| `wallpapers` | wallpapers and the ambiance catalogue |
+| `accord.py` | matches the desktop colors to a wallpaper |
 | `settings` | GNOME settings applied at installation |
 | `config` | default fonts, dock and tooltip settings |
 
@@ -96,7 +116,6 @@ unmodified third-party work, which keeps its own license:
 | `icons/Tela-circle-purple*`, from [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme) | vinceliuice | GPL-3.0 | purple variant |
 | `icons/custom/resources-violet.svg`, from [Resources](https://github.com/nokyan/resources) | nokyan | GPL-3.0 | recolored in purple |
 | [User Themes extension](https://gitlab.gnome.org/GNOME/gnome-shell-extensions) | GNOME contributors | GPL-2.0-or-later | none |
-| [Show Desktop Button extension](https://github.com/amivaleo/Show-Desktop-Button) | amivaleo | MIT | none |
 | [dock-split-pins](https://github.com/trmesz/dock-split-pins) | trmesz | GPL-2.0 | separate repository |
 | JetBrainsMono Nerd Font | JetBrains, [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) | [OFL-1.1](fonts/JetBrainsMonoNerd/OFL.txt) | patched by Nerd Fonts |
 | Wallpaper "Ask a friend", from the Ubuntu 26.04 wallpapers | osselo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | none |

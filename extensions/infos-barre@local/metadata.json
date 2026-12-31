@@ -1,7 +1,7 @@
 {
   "uuid": "infos-barre@local",
-  "name": "Panel info",
-  "description": "Shows performance, network and volume as text in the top bar.",
+  "name": "Top bar",
+  "description": "Shows performance, network and volume as text, and a GPU Screen Recorder button.",
   "shell-version": ["50"],
   "version": 1
 }

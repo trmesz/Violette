@@ -1,7 +1,14 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 
-export const PALETTE = ['#F38BA8', '#FAB387', '#F9E2AF', '#A6E3A1', '#94E2D5', '#89B4FA', '#D69EE6'];
-export const ACCENT = '#D69EE6';
+const DEFAULT_PALETTE = ['#F38BA8', '#FAB387', '#F9E2AF', '#A6E3A1', '#94E2D5', '#89B4FA', '#D69EE6'];
+
+export let PALETTE = DEFAULT_PALETTE;
+export let ACCENT = '#D69EE6';
+
+export function applyPalette({palette, clair}) {
+    PALETTE = palette ?? DEFAULT_PALETTE;
+    ACCENT = clair ?? DEFAULT_PALETTE[6];
+}
 
 function hue(r, g, b) {
     const max = Math.max(r, g, b), chroma = max - Math.min(r, g, b);

@@ -8790,3 +8790,24 @@ FIXME this is really an API */
 @define-color BLACK_500 #393634;
 @define-color BLACK_700 #33302F;
 @define-color BLACK_900 #2B2928;
+
+window.ptyxis-window headerbar.main-header-bar,
+window.ptyxis-window headerbar.main-header-bar * {
+  min-width: 0;
+  min-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  box-shadow: none;
+  outline-width: 0;
+  font-size: 0;
+  -gtk-icon-size: 0;
+  opacity: 0;
+}
+
+window.ptyxis-window vte-terminal.padded {
+  margin: 0;
+  padding: 0 6px;
+}
