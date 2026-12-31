@@ -1,33 +1,33 @@
 # Violette
 
-Extension GNOME : l'habillage violet d'Ubuntu Dock et de l'Alt-Tab.
+GNOME extension: a purple skin for Ubuntu Dock and Alt-Tab.
 
-| Effet | Fichier |
+| Effect | File |
 |---|---|
-| Icônes du dock teintées, vraies couleurs au survol, pression au lancement | `iconesViolettes.js` |
-| Toutes les icônes du dock à la même taille visuelle | `tailleIcones.js` |
-| Nom affiché au survol dans la couleur de l'application | `bulles.js`, `couleur.js` |
-| Alt-Tab violet, sauf la fenêtre sélectionnée | `altTab.js` |
+| Tinted dock icons, true colors on hover, press animation on launch | `purpleIcons.js` |
+| All dock icons at the same visual size | `iconSizing.js` |
+| Name shown on hover in the application's color | `tooltips.js`, `color.js` |
+| Purple Alt-Tab, except the selected window | `altTab.js` |
 
-GNOME Shell 50 avec Ubuntu Dock. Les autres versions n'ont pas été essayées.
+GNOME Shell 50 with Ubuntu Dock. Other versions have not been tested.
 
-## Installer
+## Install
 
 ```bash
 git clone https://github.com/trmesz/Violette \
   ~/.local/share/gnome-shell/extensions/violette@trmesz.github.io
 ```
 
-Fermer la session, se reconnecter, puis :
+Log out, log back in, then:
 
 ```bash
 gnome-extensions enable violette@trmesz.github.io
 ```
 
-## Régler
+## Settings
 
-- Teinte violette : les trois nombres de `teinte.js`.
-- Couleur choisie pour une application : la liste `CHOISIES` de `bulles.js`.
-- Couleur des bulles à chaque survol : écrire `alternance` dans `~/.config/bulles-couleur`.
+- Purple tint: the three numbers in `tint.js`.
+- Color chosen for an application: the `CHOSEN_COLORS` list in `tooltips.js`.
+- A new tooltip color on every hover: write `alternance` to `~/.config/bulles-couleur`.
 
-Après une modification du code, fermer la session et se reconnecter.
+After changing the code, log out and back in.

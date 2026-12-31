@@ -5,66 +5,61 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {AltTab} from './altTab.js';
-import {Bulles} from './bulles.js';
-import {IconesViolettes} from './iconesViolettes.js';
-import {TailleIcones} from './tailleIcones.js';
+import {IconSizing} from './iconSizing.js';
+import {PurpleIcons} from './purpleIcons.js';
+import {Tooltips} from './tooltips.js';
 
-// L'ordre compte : la taille est ajustée avant que les bulles lisent l'icône.
-const EFFETS = [AltTab, TailleIcones, IconesViolettes, Bulles];
+const EFFECTS_IN_APPLY_ORDER = [AltTab, IconSizing, PurpleIcons, Tooltips];
 
 export default class Violette extends Extension {
     enable() {
-        this._effets = [];
-        // un effet en panne (mise à jour de GNOME…) n'empêche pas les autres
-        for (const Effet of EFFETS) {
+        this._effects = [];
+        for (const Effect of EFFECTS_IN_APPLY_ORDER) {
             try {
-                this._effets.push(new Effet());
+                this._effects.push(new Effect());
             } catch (e) {
-                console.error(`Violette, ${Effet.name} : ${e.message}\n${e.stack}`);
+                console.error(`Violette, ${Effect.name}: ${e.message}\n${e.stack}`);
             }
         }
-        this._parcourir();
-        // le dock ajoute des icônes quand on ouvre une application
-        this._minuteur = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
-            this._parcourir();
+        this._scanDock();
+        this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+            this._scanDock();
             return GLib.SOURCE_CONTINUE;
         });
     }
 
-    // un seul parcours du dock pour tous les effets
-    _parcourir() {
-        const visiter = (acteur, dansLeDock, bouton) => {
-            const dock = dansLeDock || acteur.name === 'dashtodockContainer';
-            if (acteur instanceof St.Button)
-                bouton = acteur;
-            if (dock && acteur instanceof St.Widget && acteur.has_style_class_name('overview-icon')) {
-                this._chacun(effet => effet.icone?.(acteur, bouton));
+    _scanDock() {
+        const visit = (actor, insideDock, button) => {
+            const dock = insideDock || actor.name === 'dashtodockContainer';
+            if (actor instanceof St.Button)
+                button = actor;
+            if (dock && actor instanceof St.Widget && actor.has_style_class_name('overview-icon')) {
+                this._forEachEffect(effect => effect.icon?.(actor, button));
                 return;
             }
-            acteur.get_children().forEach(enfant => visiter(enfant, dock, bouton));
-            // après les icônes : la couleur de la bulle se lit sur l'icône recadrée
-            if (dock && acteur.label instanceof St.Label &&
-                acteur.label.has_style_class_name('dash-label'))
-                this._chacun(effet => effet.bulle?.(acteur));
+            actor.get_children().forEach(child => visit(child, dock, button));
+            if (dock && actor.label instanceof St.Label &&
+                actor.label.has_style_class_name('dash-label'))
+                this._forEachEffect(effect => effect.tooltip?.(actor));
         };
-        visiter(Main.layoutManager.uiGroup, false, null);
+        visit(Main.layoutManager.uiGroup, false, null);
     }
 
-    _chacun(action) {
-        for (const effet of this._effets) {
+    _forEachEffect(action) {
+        for (const effect of this._effects) {
             try {
-                action(effet);
+                action(effect);
             } catch (e) {
-                console.error(`Violette, ${effet.constructor.name} : ${e.message}\n${e.stack}`);
+                console.error(`Violette, ${effect.constructor.name}: ${e.message}\n${e.stack}`);
             }
         }
     }
 
     disable() {
-        GLib.source_remove(this._minuteur);
-        this._minuteur = null;
-        this._effets.reverse();
-        this._chacun(effet => effet.destroy());
-        this._effets = null;
+        GLib.source_remove(this._timer);
+        this._timer = null;
+        this._effects.reverse();
+        this._forEachEffect(effect => effect.destroy());
+        this._effects = null;
     }
 }

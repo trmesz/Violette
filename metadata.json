@@ -1,7 +1,7 @@
 {
   "uuid": "violette@trmesz.github.io",
   "name": "Violette",
-  "description": "Habillage violet : icônes du dock teintées et à la même taille, bulles en couleur, Alt-Tab violet.",
+  "description": "Purple skin: tinted dock icons at a uniform size, colored tooltips, purple Alt-Tab.",
   "shell-version": ["50"],
   "version-name": "1.0",
   "url": "https://github.com/trmesz/Violette"
