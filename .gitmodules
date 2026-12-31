@@ -1,6 +1,3 @@
 [submodule "extensions/dock-split-pins@trmesz.github.io"]
 	path = extensions/dock-split-pins@trmesz.github.io
 	url = https://github.com/trmesz/dock-split-pins
-[submodule "extensions/violette@trmesz.github.io"]
-	path = extensions/violette@trmesz.github.io
-	url = https://github.com/trmesz/Violette
