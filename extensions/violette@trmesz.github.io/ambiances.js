@@ -145,13 +145,20 @@ export class Ambiances {
         this._dialogue = null;
         Main.wm.addKeybinding(RACCOURCI, extension.getSettings(),
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-            () => this._ouvrir());
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.SYSTEM_MODAL,
+            () => this._basculer());
+    }
+
+    _basculer() {
+        if (this._dialogue)
+            this._dialogue.close();
+        else if (Main.actionMode !== Shell.ActionMode.SYSTEM_MODAL)
+            this._ouvrir();
     }
 
     _ouvrir() {
         const trouves = fonds();
-        if (this._dialogue || !trouves.length)
+        if (!trouves.length)
             return;
         const pastilles = lireJson(GLib.build_filenamev([CACHE, 'pastilles.json']));
         const actuel = new Gio.Settings({schema_id: 'org.gnome.desktop.background'})
